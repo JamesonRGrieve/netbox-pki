@@ -19,7 +19,8 @@ class PkiCertificateAuthorityFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(name__icontains=value) | Q(contact_email__icontains=value)
+            Q(name__icontains=value)
+            | Q(contact_email__icontains=value)
             | Q(acme_directory_url__icontains=value)
         )
 
@@ -29,8 +30,10 @@ class ACMEAccountFilterSet(NetBoxModelFilterSet):
         field_name="ca", queryset=PkiCertificateAuthority.objects.all(), label="CA (ID)"
     )
     ca = django_filters.ModelMultipleChoiceFilter(
-        field_name="ca__name", to_field_name="name",
-        queryset=PkiCertificateAuthority.objects.all(), label="CA (name)",
+        field_name="ca__name",
+        to_field_name="name",
+        queryset=PkiCertificateAuthority.objects.all(),
+        label="CA (name)",
     )
 
     class Meta:
@@ -39,7 +42,8 @@ class ACMEAccountFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(contact_email__icontains=value) | Q(ca__name__icontains=value)
+            Q(contact_email__icontains=value)
+            | Q(ca__name__icontains=value)
             | Q(eab_kid__icontains=value)
         )
 
@@ -49,8 +53,10 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
         field_name="ca", queryset=PkiCertificateAuthority.objects.all(), label="CA (ID)"
     )
     ca = django_filters.ModelMultipleChoiceFilter(
-        field_name="ca__name", to_field_name="name",
-        queryset=PkiCertificateAuthority.objects.all(), label="CA (name)",
+        field_name="ca__name",
+        to_field_name="name",
+        queryset=PkiCertificateAuthority.objects.all(),
+        label="CA (name)",
     )
     acme_account_id = django_filters.ModelMultipleChoiceFilter(
         field_name="acme_account", queryset=ACMEAccount.objects.all(), label="ACME account (ID)"
@@ -61,11 +67,19 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = PkiCertificate
-        fields = ["id", "common_name", "auto_renew", "renew_before_days", "key_ref", "cert_ref",
-                  "service_instance_id"]
+        fields = [
+            "id",
+            "common_name",
+            "auto_renew",
+            "renew_before_days",
+            "key_ref",
+            "cert_ref",
+            "service_instance_id",
+        ]
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(common_name__icontains=value) | Q(sans__icontains=value)
+            Q(common_name__icontains=value)
+            | Q(sans__icontains=value)
             | Q(ca__name__icontains=value)
         )

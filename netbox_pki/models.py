@@ -16,6 +16,7 @@ SECRET POLICY: private key material and ACME account keys are NEVER fields here.
 CharFields (``ca_cert_ref``, ``account_key_ref``, ``eab_hmac_ref``, ``key_ref``, ``cert_ref``) are
 OpenBao path references (the netbox-services convention); the key/secret value stays in OpenBao.
 """
+
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
@@ -47,7 +48,9 @@ class PkiCertificateAuthority(NetBoxModel):
         max_length=13,
         blank=True,
         default="",
-        validators=[RegexValidator(r"^[0-9a-f]{13}$", "13 lowercase hex characters (OPNsense refid).")],
+        validators=[
+            RegexValidator(r"^[0-9a-f]{13}$", "13 lowercase hex characters (OPNsense refid).")
+        ],
         help_text="Fixed trust-store reference id an appliance keys this CA by (OPNsense refid), so a "
         "frontend's client-auth CA list can reference it deterministically. Blank = not in a store.",
     )
@@ -58,7 +61,9 @@ class PkiCertificateAuthority(NetBoxModel):
         verbose_name_plural = "Certificate Authorities"
         constraints = [
             models.UniqueConstraint(
-                fields=["trust_refid"], condition=~models.Q(trust_refid=""), name="netbox_pki_ca_unique_trust_refid"
+                fields=["trust_refid"],
+                condition=~models.Q(trust_refid=""),
+                name="netbox_pki_ca_unique_trust_refid",
             ),
         ]
 
@@ -86,7 +91,9 @@ class ACMEAccount(NetBoxModel):
         max_length=255, help_text="OpenBao path to the ACME account key — NEVER the key."
     )
     eab_kid = models.CharField(
-        max_length=255, blank=True, help_text="External Account Binding key id (if the CA requires)."
+        max_length=255,
+        blank=True,
+        help_text="External Account Binding key id (if the CA requires).",
     )
     eab_hmac_ref = models.CharField(
         max_length=255, blank=True, help_text="OpenBao path to the EAB HMAC key — NEVER the secret."
@@ -122,7 +129,9 @@ class PkiCertificate(NetBoxModel):
 
     common_name = models.CharField(max_length=255)
     sans = ArrayField(
-        models.CharField(max_length=255), default=list, blank=True,
+        models.CharField(max_length=255),
+        default=list,
+        blank=True,
         help_text="Subject alternative names.",
     )
     ca = models.ForeignKey(
@@ -153,7 +162,10 @@ class PkiCertificate(NetBoxModel):
         max_length=255, blank=True, help_text="OpenBao path to the issued cert/fullchain."
     )
     service_instance = models.ForeignKey(
-        "netbox_services.ServiceInstance", on_delete=models.SET_NULL, null=True, blank=True,
+        "netbox_services.ServiceInstance",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="certificates",
         help_text="The netbox-services instance that terminates TLS with this cert (composition link).",
     )

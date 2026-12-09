@@ -15,7 +15,10 @@ _BASE = [
     ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False)),
     ("created", models.DateTimeField(auto_now_add=True, blank=True, null=True)),
     ("last_updated", models.DateTimeField(auto_now=True, blank=True, null=True)),
-    ("custom_field_data", models.JSONField(blank=True, default=dict, encoder=utilities.json.CustomFieldJSONEncoder)),
+    (
+        "custom_field_data",
+        models.JSONField(blank=True, default=dict, encoder=utilities.json.CustomFieldJSONEncoder),
+    ),
 ]
 _TAGS = ("tags", taggit.managers.TaggableManager(through="extras.TaggedItem", to="extras.Tag"))
 
@@ -57,13 +60,25 @@ class Migration(migrations.Migration):
                 ("eab_kid", models.CharField(blank=True, max_length=255)),
                 ("eab_hmac_ref", models.CharField(blank=True, max_length=255)),
                 ("directory_url", models.URLField(blank=True)),
-                ("ca", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="acme_accounts", to="netbox_pki.pkicertificateauthority")),
+                (
+                    "ca",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="acme_accounts",
+                        to="netbox_pki.pkicertificateauthority",
+                    ),
+                ),
                 _TAGS,
             ],
             options={
                 "verbose_name": "ACME Account",
                 "ordering": ["ca", "contact_email"],
-                "constraints": [models.UniqueConstraint(fields=("ca", "contact_email"), name="netbox_pki_acmeaccount_unique_ca_contact_email")],
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("ca", "contact_email"),
+                        name="netbox_pki_acmeaccount_unique_ca_contact_email",
+                    )
+                ],
             },
         ),
         migrations.CreateModel(
@@ -71,7 +86,15 @@ class Migration(migrations.Migration):
             fields=[
                 *_BASE,
                 ("common_name", models.CharField(max_length=255)),
-                ("sans", django.contrib.postgres.fields.ArrayField(base_field=models.CharField(max_length=255), blank=True, default=list, size=None)),
+                (
+                    "sans",
+                    django.contrib.postgres.fields.ArrayField(
+                        base_field=models.CharField(max_length=255),
+                        blank=True,
+                        default=list,
+                        size=None,
+                    ),
+                ),
                 ("key_algorithm", models.CharField(default="ecdsa_p256", max_length=16)),
                 ("challenge_type", models.CharField(default="http01", max_length=16)),
                 ("status", models.CharField(default="pending", max_length=16)),
@@ -81,15 +104,45 @@ class Migration(migrations.Migration):
                 ("renew_before_days", models.PositiveIntegerField(default=30)),
                 ("key_ref", models.CharField(max_length=255)),
                 ("cert_ref", models.CharField(blank=True, max_length=255)),
-                ("ca", models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name="certificates", to="netbox_pki.pkicertificateauthority")),
-                ("acme_account", models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="certificates", to="netbox_pki.acmeaccount")),
-                ("service_instance", models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="certificates", to="netbox_services.serviceinstance")),
+                (
+                    "ca",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.PROTECT,
+                        related_name="certificates",
+                        to="netbox_pki.pkicertificateauthority",
+                    ),
+                ),
+                (
+                    "acme_account",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="certificates",
+                        to="netbox_pki.acmeaccount",
+                    ),
+                ),
+                (
+                    "service_instance",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="certificates",
+                        to="netbox_services.serviceinstance",
+                    ),
+                ),
                 _TAGS,
             ],
             options={
                 "verbose_name": "Certificate",
                 "ordering": ["common_name", "ca"],
-                "constraints": [models.UniqueConstraint(fields=("common_name", "ca"), name="netbox_pki_certificate_unique_common_name_ca")],
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("common_name", "ca"),
+                        name="netbox_pki_certificate_unique_common_name_ca",
+                    )
+                ],
             },
         ),
     ]

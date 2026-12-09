@@ -12,8 +12,19 @@ class PkiCertificateAuthorityTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = PkiCertificateAuthority
-        fields = ("pk", "id", "name", "ca_type", "acme_directory_url", "contact_email",
-                  "ca_cert_ref", "trust_refid", "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "name",
+            "ca_type",
+            "acme_directory_url",
+            "contact_email",
+            "ca_cert_ref",
+            "trust_refid",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("name", "ca_type", "acme_directory_url", "contact_email")
 
 
@@ -24,8 +35,18 @@ class ACMEAccountTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ACMEAccount
-        fields = ("pk", "id", "ca", "contact_email", "account_key_ref", "eab_kid", "directory_url",
-                  "tags", "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "ca",
+            "contact_email",
+            "account_key_ref",
+            "eab_kid",
+            "directory_url",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("ca", "contact_email", "eab_kid")
 
 
@@ -43,8 +64,25 @@ class PkiCertificateTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = PkiCertificate
-        fields = ("pk", "id", "common_name", "ca", "acme_account", "key_algorithm", "challenge_type",
-                  "status", "not_before", "not_after", "auto_renew", "renew_before_days",
-                  "is_expiring", "key_ref", "cert_ref", "service_instance", "tags",
-                  "created", "last_updated")
+        fields = (
+            "pk",
+            "id",
+            "common_name",
+            "ca",
+            "acme_account",
+            "key_algorithm",
+            "challenge_type",
+            "status",
+            "not_before",
+            "not_after",
+            "auto_renew",
+            "renew_before_days",
+            "is_expiring",
+            "key_ref",
+            "cert_ref",
+            "service_instance",
+            "tags",
+            "created",
+            "last_updated",
+        )
         default_columns = ("common_name", "ca", "status", "not_after", "auto_renew", "is_expiring")

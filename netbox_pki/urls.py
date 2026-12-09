@@ -13,21 +13,52 @@ def _routes(slug, name, model, list_view, edit_view, detail_view, delete_view, b
         path(f"{slug}/<int:pk>/", detail_view.as_view(), name=name),
         path(f"{slug}/<int:pk>/edit/", edit_view.as_view(), name=f"{name}_edit"),
         path(f"{slug}/<int:pk>/delete/", delete_view.as_view(), name=f"{name}_delete"),
-        path(f"{slug}/<int:pk>/changelog/", ObjectChangeLogView.as_view(), name=f"{name}_changelog", kwargs={"model": model}),
-        path(f"{slug}/<int:pk>/journal/", ObjectJournalView.as_view(), name=f"{name}_journal", kwargs={"model": model}),
+        path(
+            f"{slug}/<int:pk>/changelog/",
+            ObjectChangeLogView.as_view(),
+            name=f"{name}_changelog",
+            kwargs={"model": model},
+        ),
+        path(
+            f"{slug}/<int:pk>/journal/",
+            ObjectJournalView.as_view(),
+            name=f"{name}_journal",
+            kwargs={"model": model},
+        ),
     ]
 
 
 urlpatterns = [
     # URL slugs kept (certificate-authorities / certificates); route names follow the new model
     # names (pkicertificateauthority / pkicertificate) so NetBox's model-derived viewnames resolve.
-    *_routes("certificate-authorities", "pkicertificateauthority", models.PkiCertificateAuthority,
-             views.PkiCertificateAuthorityListView, views.PkiCertificateAuthorityEditView, views.PkiCertificateAuthorityView,
-             views.PkiCertificateAuthorityDeleteView, views.PkiCertificateAuthorityBulkDeleteView),
-    *_routes("acme-accounts", "acmeaccount", models.ACMEAccount,
-             views.ACMEAccountListView, views.ACMEAccountEditView, views.ACMEAccountView,
-             views.ACMEAccountDeleteView, views.ACMEAccountBulkDeleteView),
-    *_routes("certificates", "pkicertificate", models.PkiCertificate,
-             views.PkiCertificateListView, views.PkiCertificateEditView, views.PkiCertificateView,
-             views.PkiCertificateDeleteView, views.PkiCertificateBulkDeleteView),
+    *_routes(
+        "certificate-authorities",
+        "pkicertificateauthority",
+        models.PkiCertificateAuthority,
+        views.PkiCertificateAuthorityListView,
+        views.PkiCertificateAuthorityEditView,
+        views.PkiCertificateAuthorityView,
+        views.PkiCertificateAuthorityDeleteView,
+        views.PkiCertificateAuthorityBulkDeleteView,
+    ),
+    *_routes(
+        "acme-accounts",
+        "acmeaccount",
+        models.ACMEAccount,
+        views.ACMEAccountListView,
+        views.ACMEAccountEditView,
+        views.ACMEAccountView,
+        views.ACMEAccountDeleteView,
+        views.ACMEAccountBulkDeleteView,
+    ),
+    *_routes(
+        "certificates",
+        "pkicertificate",
+        models.PkiCertificate,
+        views.PkiCertificateListView,
+        views.PkiCertificateEditView,
+        views.PkiCertificateView,
+        views.PkiCertificateDeleteView,
+        views.PkiCertificateBulkDeleteView,
+    ),
 ]
