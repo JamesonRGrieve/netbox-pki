@@ -18,7 +18,11 @@ class Migration(migrations.Migration):
                 help_text="Fixed trust-store reference id an appliance keys this CA by (OPNsense refid), so a "
                 "frontend's client-auth CA list can reference it deterministically. Blank = not in a store.",
                 max_length=13,
-                validators=[django.core.validators.RegexValidator("^[0-9a-f]{13}$", "13 lowercase hex characters (OPNsense refid).")],
+                validators=[
+                    django.core.validators.RegexValidator(
+                        "^[0-9a-f]{13}$", "13 lowercase hex characters (OPNsense refid)."
+                    )
+                ],
             ),
         ),
         migrations.AddConstraint(

@@ -25,6 +25,7 @@ here. ``PkiCertificate.key_ref`` / ``PkiCertificate.cert_ref`` and ``ACMEAccount
 references** (the netbox-services ``credential_ref`` convention) — the key/secret value stays in
 OpenBao.
 """
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.1"

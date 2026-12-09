@@ -3,7 +3,11 @@ from netbox.api.viewsets import NetBoxModelViewSet
 
 from .. import filtersets
 from ..models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
-from .serializers import ACMEAccountSerializer, PkiCertificateAuthoritySerializer, PkiCertificateSerializer
+from .serializers import (
+    ACMEAccountSerializer,
+    PkiCertificateAuthoritySerializer,
+    PkiCertificateSerializer,
+)
 
 
 class PkiCertificateAuthorityViewSet(NetBoxModelViewSet):
@@ -19,6 +23,8 @@ class ACMEAccountViewSet(NetBoxModelViewSet):
 
 
 class PkiCertificateViewSet(NetBoxModelViewSet):
-    queryset = PkiCertificate.objects.prefetch_related("ca", "acme_account", "service_instance", "tags")
+    queryset = PkiCertificate.objects.prefetch_related(
+        "ca", "acme_account", "service_instance", "tags"
+    )
     serializer_class = PkiCertificateSerializer
     filterset_class = filtersets.PkiCertificateFilterSet

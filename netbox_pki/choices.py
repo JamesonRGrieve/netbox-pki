@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Choice sets for the PKI models. Values match the issuance-provider tokens verbatim (CA class,
 certificate lifecycle status, key algorithm, and ACME challenge type)."""
+
 from utilities.choices import ChoiceSet
 
 
@@ -9,6 +10,7 @@ class CATypeChoices(ChoiceSet):
     an ``acme_directory_url`` (Let's Encrypt / ZeroSSL / an internal step-ca); ``internal`` is a
     privately-run CA; ``external`` is a commercial/public CA outside our control; ``self_signed`` is
     an ad-hoc self-signed root."""
+
     INTERNAL = "internal"
     ACME = "acme"
     EXTERNAL = "external"
@@ -23,6 +25,7 @@ class CATypeChoices(ChoiceSet):
 
 class CertStatusChoices(ChoiceSet):
     """Lifecycle status of an issued :class:`PkiCertificate`."""
+
     PENDING = "pending"
     ACTIVE = "active"
     EXPIRING = "expiring"
@@ -39,6 +42,7 @@ class CertStatusChoices(ChoiceSet):
 
 class KeyAlgorithmChoices(ChoiceSet):
     """Key algorithm + size the certificate's private key uses."""
+
     RSA2048 = "rsa2048"
     RSA4096 = "rsa4096"
     ECDSA_P256 = "ecdsa_p256"
@@ -53,6 +57,7 @@ class KeyAlgorithmChoices(ChoiceSet):
 
 class ChallengeTypeChoices(ChoiceSet):
     """ACME challenge type used to validate control of the certificate's names."""
+
     HTTP01 = "http01"
     DNS01 = "dns01"
     TLSALPN01 = "tlsalpn01"

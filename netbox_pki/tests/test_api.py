@@ -5,6 +5,7 @@ Composes the explicit CRUD mixins (no GraphQL type shipped yet). PkiCertificate 
 INTERNAL CA (no ACME-account requirement) and distinct common names (unique per (common_name, ca));
 ACME-account rows use distinct emails on one CA (unique per (ca, contact_email)).
 """
+
 import unittest
 
 from utilities.testing import APIViewTestCases
@@ -39,11 +40,13 @@ class PkiCertificateAuthorityAPITest(_CRUD):
 
     @classmethod
     def setUpTestData(cls):
-        PkiCertificateAuthority.objects.bulk_create([
-            PkiCertificateAuthority(name="exist-a", ca_type="internal"),
-            PkiCertificateAuthority(name="exist-b", ca_type="external"),
-            PkiCertificateAuthority(name="exist-c", ca_type="self_signed"),
-        ])
+        PkiCertificateAuthority.objects.bulk_create(
+            [
+                PkiCertificateAuthority(name="exist-a", ca_type="internal"),
+                PkiCertificateAuthority(name="exist-b", ca_type="external"),
+                PkiCertificateAuthority(name="exist-c", ca_type="self_signed"),
+            ]
+        )
         cls.create_data = [
             {"name": "ca-a", "ca_type": "acme", "acme_directory_url": "https://acme.example/dir"},
             {"name": "ca-b", "ca_type": "internal", "contact_email": "pki@example.com"},
@@ -58,15 +61,25 @@ class ACMEAccountAPITest(_CRUD):
 
     @classmethod
     def setUpTestData(cls):
-        ca = PkiCertificateAuthority.objects.create(name="acme-ca", ca_type="acme",
-                                                 acme_directory_url="https://acme.example/dir")
-        ACMEAccount.objects.bulk_create([
-            ACMEAccount(ca=ca, contact_email=f"e{i}@example.com", account_key_ref=f"pki/acme/{i}")
-            for i in range(3)
-        ])
+        ca = PkiCertificateAuthority.objects.create(
+            name="acme-ca", ca_type="acme", acme_directory_url="https://acme.example/dir"
+        )
+        ACMEAccount.objects.bulk_create(
+            [
+                ACMEAccount(
+                    ca=ca, contact_email=f"e{i}@example.com", account_key_ref=f"pki/acme/{i}"
+                )
+                for i in range(3)
+            ]
+        )
         cls.create_data = [
             {"ca": ca.pk, "contact_email": "k1@example.com", "account_key_ref": "pki/acme/k1"},
-            {"ca": ca.pk, "contact_email": "k2@example.com", "account_key_ref": "pki/acme/k2", "eab_kid": "kid2"},
+            {
+                "ca": ca.pk,
+                "contact_email": "k2@example.com",
+                "account_key_ref": "pki/acme/k2",
+                "eab_kid": "kid2",
+            },
             {"ca": ca.pk, "contact_email": "k3@example.com", "account_key_ref": "pki/acme/k3"},
         ]
 
@@ -79,14 +92,26 @@ class PkiCertificateAPITest(_CRUD):
     @classmethod
     def setUpTestData(cls):
         ca = PkiCertificateAuthority.objects.create(name="cert-ca", ca_type=CATypeChoices.INTERNAL)
-        PkiCertificate.objects.bulk_create([
-            PkiCertificate(common_name=f"exist{i}.example.com", ca=ca, key_ref=f"pki/certs/{i}")
-            for i in range(3)
-        ])
+        PkiCertificate.objects.bulk_create(
+            [
+                PkiCertificate(common_name=f"exist{i}.example.com", ca=ca, key_ref=f"pki/certs/{i}")
+                for i in range(3)
+            ]
+        )
         cls.create_data = [
             {"common_name": "k1.example.com", "ca": ca.pk, "key_ref": "pki/certs/k1"},
-            {"common_name": "k2.example.com", "ca": ca.pk, "key_ref": "pki/certs/k2",
-             "sans": ["www.k2.example.com"], "key_algorithm": "rsa2048"},
-            {"common_name": "k3.example.com", "ca": ca.pk, "key_ref": "pki/certs/k3",
-             "status": "active", "challenge_type": "dns01"},
+            {
+                "common_name": "k2.example.com",
+                "ca": ca.pk,
+                "key_ref": "pki/certs/k2",
+                "sans": ["www.k2.example.com"],
+                "key_algorithm": "rsa2048",
+            },
+            {
+                "common_name": "k3.example.com",
+                "ca": ca.pk,
+                "key_ref": "pki/certs/k3",
+                "status": "active",
+                "challenge_type": "dns01",
+            },
         ]

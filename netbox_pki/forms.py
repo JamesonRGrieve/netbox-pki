@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
-from utilities.forms.fields import DynamicModelChoiceField, DynamicModelMultipleChoiceField, TagFilterField
+from utilities.forms.fields import (
+    DynamicModelChoiceField,
+    DynamicModelMultipleChoiceField,
+    TagFilterField,
+)
 from utilities.forms.rendering import FieldSet
 
 from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, KeyAlgorithmChoices
@@ -16,7 +20,15 @@ class PkiCertificateAuthorityForm(NetBoxModelForm):
 
     class Meta:
         model = PkiCertificateAuthority
-        fields = ["name", "ca_type", "acme_directory_url", "contact_email", "ca_cert_ref", "trust_refid", "tags"]
+        fields = [
+            "name",
+            "ca_type",
+            "acme_directory_url",
+            "contact_email",
+            "ca_cert_ref",
+            "trust_refid",
+            "tags",
+        ]
 
 
 class ACMEAccountForm(NetBoxModelForm):
@@ -29,8 +41,15 @@ class ACMEAccountForm(NetBoxModelForm):
 
     class Meta:
         model = ACMEAccount
-        fields = ["ca", "contact_email", "account_key_ref", "eab_kid", "eab_hmac_ref",
-                  "directory_url", "tags"]
+        fields = [
+            "ca",
+            "contact_email",
+            "account_key_ref",
+            "eab_kid",
+            "eab_hmac_ref",
+            "directory_url",
+            "tags",
+        ]
 
 
 class PkiCertificateForm(NetBoxModelForm):
@@ -40,15 +59,31 @@ class PkiCertificateForm(NetBoxModelForm):
     fieldsets = (
         FieldSet("common_name", "sans", "ca", "acme_account", name="Subject / issuer"),
         FieldSet("key_algorithm", "challenge_type", "status", name="Issuance"),
-        FieldSet("not_before", "not_after", "auto_renew", "renew_before_days", name="Validity / renewal"),
+        FieldSet(
+            "not_before", "not_after", "auto_renew", "renew_before_days", name="Validity / renewal"
+        ),
         FieldSet("key_ref", "cert_ref", "service_instance", name="Storage / binding"),
     )
 
     class Meta:
         model = PkiCertificate
-        fields = ["common_name", "sans", "ca", "acme_account", "key_algorithm", "challenge_type",
-                  "status", "not_before", "not_after", "auto_renew", "renew_before_days",
-                  "key_ref", "cert_ref", "service_instance", "tags"]
+        fields = [
+            "common_name",
+            "sans",
+            "ca",
+            "acme_account",
+            "key_algorithm",
+            "challenge_type",
+            "status",
+            "not_before",
+            "not_after",
+            "auto_renew",
+            "renew_before_days",
+            "key_ref",
+            "cert_ref",
+            "service_instance",
+            "tags",
+        ]
 
 
 class PkiCertificateAuthorityFilterForm(NetBoxModelFilterSetForm):
