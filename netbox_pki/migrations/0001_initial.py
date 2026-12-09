@@ -23,8 +23,10 @@ _TAGS = ("tags", taggit.managers.TaggableManager(through="extras.TaggedItem", to
 class Migration(migrations.Migration):
     initial = True
     dependencies = [
-        ("dcim", "0001_initial"),
-        ("extras", "0001_initial"),
+        # Core apps by __first__: NetBox 4.6 squashes their initials under other names, and
+        # sqlmigrate (replace_migrations=False) stops on a name that doesn't exist.
+        ("dcim", "__first__"),
+        ("extras", "__first__"),
         # PkiCertificate.service_instance FKs netbox_services.ServiceInstance — its table must exist.
         ("netbox_services", "0001_initial"),
     ]

@@ -68,7 +68,7 @@ holds the structure; OpenBao holds the secret.
 | `__init__.py` | `PluginConfig` — name `netbox_pki`, `base_url='pki'`, min/max 4.6, `required_plugins=["netbox_services"]` |
 | `choices.py` | `ChoiceSet`s: `CATypeChoices`, `CertStatusChoices`, `KeyAlgorithmChoices`, `ChallengeTypeChoices` |
 | `models.py` | the 3 models below (with `clean()` ACME-account rules) |
-| `migrations/0001_initial.py` | hand-authored (NetBox disables makemigrations in prod); verify with `makemigrations --check --dry-run`; deps: dcim, extras, netbox_services |
+| `migrations/0001_initial.py` | hand-authored (NetBox disables makemigrations in prod); verify with `makemigrations --check --dry-run`; deps: dcim and extras by `__first__` (NetBox squashes core initials; `test_migrations` holds it), `netbox_services.0001_initial` |
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST (`NetBoxModelViewSet`, `NetBoxRouter`) — the contract the provider + seeder read; nests netbox_services serializer; exposes `is_expiring` read-only |
 | `filtersets.py` | `NetBoxModelFilterSet` per model (explicit `<fk>_id` + `search()`) |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py` | UI (generic NetBox views; `_routes()` helper; PluginMenu groups Certificate Authorities / ACME Accounts / Certificates) |
