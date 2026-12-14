@@ -2,9 +2,10 @@
 from netbox.views import generic
 
 from . import filtersets, forms, models, tables
+from .detail import GenericDetailView
 
 
-class PkiCertificateAuthorityView(generic.ObjectView):
+class PkiCertificateAuthorityView(GenericDetailView):
     queryset = models.PkiCertificateAuthority.objects.all()
 
 
@@ -29,7 +30,7 @@ class PkiCertificateAuthorityBulkDeleteView(generic.BulkDeleteView):
     table = tables.PkiCertificateAuthorityTable
 
 
-class ACMEAccountView(generic.ObjectView):
+class ACMEAccountView(GenericDetailView):
     queryset = models.ACMEAccount.objects.all()
 
 
@@ -54,7 +55,7 @@ class ACMEAccountBulkDeleteView(generic.BulkDeleteView):
     table = tables.ACMEAccountTable
 
 
-class PkiCertificateView(generic.ObjectView):
+class PkiCertificateView(GenericDetailView):
     queryset = models.PkiCertificate.objects.all()
 
 
