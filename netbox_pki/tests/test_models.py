@@ -130,7 +130,9 @@ class PkiCertificateModelTest(TestCase):
 
     def test_dns01_requires_a_dns_provider(self) -> None:
         ca = make_ca("dp1", CATypeChoices.INTERNAL)
-        cert = PkiCertificate(common_name="dns.example.com", ca=ca, key_ref="k", challenge_type=ChallengeTypeChoices.DNS01)
+        cert = PkiCertificate(
+            common_name="dns.example.com", ca=ca, key_ref="k", challenge_type=ChallengeTypeChoices.DNS01
+        )
         with self.assertRaises(ValidationError):
             cert.full_clean()
         cert.dns_provider = DnsProviderChoices.CLOUDFLARE

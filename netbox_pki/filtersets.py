@@ -17,7 +17,9 @@ class PkiCertificateAuthorityFilterSet(NetBoxModelFilterSet):
         model = PkiCertificateAuthority
         fields = ["id", "name", "acme_directory_url", "contact_email", "ca_cert_ref", "trust_refid"]
 
-    def search(self, queryset: QuerySet[PkiCertificateAuthority], name: str, value: str) -> QuerySet[PkiCertificateAuthority]:
+    def search(
+        self, queryset: QuerySet[PkiCertificateAuthority], name: str, value: str
+    ) -> QuerySet[PkiCertificateAuthority]:
         return queryset.filter(
             Q(name__icontains=value) | Q(contact_email__icontains=value) | Q(acme_directory_url__icontains=value)
         )
