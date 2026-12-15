@@ -3,6 +3,7 @@
 is_expiring computed property, PROTECT, and cascades."""
 
 from datetime import timedelta
+from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -10,6 +11,7 @@ from django.db.models import ProtectedError
 from django.db.utils import IntegrityError
 from django.test import TestCase
 from django.utils import timezone
+from netbox_services.orm import manager
 
 from netbox_pki.choices import (
     CATypeChoices,
@@ -26,16 +28,16 @@ def make_ca(name="le", ca_type=CATypeChoices.ACME, **kw):
         "acme_directory_url",
         "https://acme.example/directory" if ca_type == CATypeChoices.ACME else "",
     )
-    return PkiCertificateAuthority.objects.create(name=name, ca_type=ca_type, **kw)
+    return manager(PkiCertificateAuthority).create(name=name, ca_type=ca_type, **kw)
 
 
 def make_account(ca, email="admin@example.com"):
-    return ACMEAccount.objects.create(ca=ca, contact_email=email, account_key_ref="pki/acme/key")
+    return manager(ACMEAccount).create(ca=ca, contact_email=email, account_key_ref="pki/acme/key")
 
 
 def make_cert(ca, name="www.example.com", account=None, **kw):
     kw.setdefault("key_ref", "pki/certs/www/key")
-    return PkiCertificate.objects.create(common_name=name, ca=ca, acme_account=account, **kw)
+    return manager(PkiCertificate).create(common_name=name, ca=ca, acme_account=account, **kw)
 
 
 class PkiCertificateAuthorityModelTest(TestCase):
@@ -56,7 +58,7 @@ class PkiCertificateAuthorityModelTest(TestCase):
     def test_trust_refid_valid_value_saves(self):
         ca = make_ca("stored", CATypeChoices.SELF_SIGNED, trust_refid="0e2133fa11ca0")
         ca.full_clean()
-        self.assertEqual(PkiCertificateAuthority.objects.get(pk=ca.pk).trust_refid, "0e2133fa11ca0")
+        self.assertEqual(manager(PkiCertificateAuthority).get(pk=ca.pk).trust_refid, "0e2133fa11ca0")
 
     def test_trust_refid_rejects_non_refid(self):
         for bad in ("0E2133FA11CA0", "0e2133fa11ca", "0e2133fa11ca00", "zz2133fa11ca0"):
@@ -72,7 +74,7 @@ class PkiCertificateAuthorityModelTest(TestCase):
     def test_blank_trust_refid_not_unique(self):
         make_ca("blank-a", CATypeChoices.INTERNAL)
         make_ca("blank-b", CATypeChoices.EXTERNAL)
-        self.assertEqual(PkiCertificateAuthority.objects.filter(trust_refid="").count(), 2)
+        self.assertEqual(manager(PkiCertificateAuthority).filter(trust_refid="").count(), 2)
 
 
 class ACMEAccountModelTest(TestCase):
@@ -92,7 +94,7 @@ class ACMEAccountModelTest(TestCase):
     def test_same_email_different_ca_allowed(self):
         make_account(make_ca("ca-a"), "shared@example.com")
         make_account(make_ca("ca-b"), "shared@example.com")
-        self.assertEqual(ACMEAccount.objects.filter(contact_email="shared@example.com").count(), 2)
+        self.assertEqual(manager(ACMEAccount).filter(contact_email="shared@example.com").count(), 2)
 
 
 class PkiCertificateModelTest(TestCase):
@@ -122,7 +124,7 @@ class PkiCertificateModelTest(TestCase):
     def test_same_common_name_different_ca_allowed(self):
         make_cert(make_ca("ca-a", CATypeChoices.INTERNAL), "x.example.com")
         make_cert(make_ca("ca-b", CATypeChoices.INTERNAL), "x.example.com")
-        self.assertEqual(PkiCertificate.objects.filter(common_name="x.example.com").count(), 2)
+        self.assertEqual(manager(PkiCertificate).filter(common_name="x.example.com").count(), 2)
 
     def test_dns_provider_blank_by_default(self) -> None:
         cert = make_cert(make_ca("dp0", CATypeChoices.INTERNAL))
@@ -130,7 +132,7 @@ class PkiCertificateModelTest(TestCase):
 
     def test_dns01_requires_a_dns_provider(self) -> None:
         ca = make_ca("dp1", CATypeChoices.INTERNAL)
-        cert = PkiCertificate(
+        cert: Any = PkiCertificate(
             common_name="dns.example.com", ca=ca, key_ref="k", challenge_type=ChallengeTypeChoices.DNS01
         )
         with self.assertRaises(ValidationError):
@@ -141,7 +143,7 @@ class PkiCertificateModelTest(TestCase):
 
     def test_dns_provider_only_for_dns01(self) -> None:
         ca = make_ca("dp2", CATypeChoices.INTERNAL)
-        cert = PkiCertificate(
+        cert: Any = PkiCertificate(
             common_name="http.example.com", ca=ca, key_ref="k", dns_provider=DnsProviderChoices.CLOUDFLARE
         )
         with self.assertRaises(ValidationError):

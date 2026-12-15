@@ -72,6 +72,4 @@ class DnsProviderChoices(ChoiceSet):
     """The DNS service that answers a certificate's DNS-01 challenge (its credentials stay in OpenBao)."""
 
     CLOUDFLARE = "cloudflare"
-    CHOICES = [
-        (CLOUDFLARE, "Cloudflare", "orange"),
-    ]
+    CHOICES = ((CLOUDFLARE, "Cloudflare", "orange"),)
