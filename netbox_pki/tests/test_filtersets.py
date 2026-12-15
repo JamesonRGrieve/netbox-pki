@@ -2,6 +2,7 @@
 """FilterSet tests against a real DB (no mocks): FK-id scoping, choice filters, and search()."""
 
 from django.test import TestCase
+from netbox_services.orm import all_of, manager
 
 from netbox_pki.choices import (
     CATypeChoices,
@@ -19,14 +20,14 @@ from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthori
 
 
 class PkiCertificateAuthorityFilterSetTest(TestCase):
-    queryset = PkiCertificateAuthority.objects.all()
+    queryset = all_of(PkiCertificateAuthority)
 
     @classmethod
     def setUpTestData(cls):
-        cls.ca1 = PkiCertificateAuthority.objects.create(
+        cls.ca1 = manager(PkiCertificateAuthority).create(
             name="le", ca_type=CATypeChoices.ACME, acme_directory_url="https://acme.le/dir"
         )
-        cls.ca2 = PkiCertificateAuthority.objects.create(
+        cls.ca2 = manager(PkiCertificateAuthority).create(
             name="corp-root", ca_type=CATypeChoices.INTERNAL, trust_refid="0e2133fa11ca0"
         )
 
@@ -44,9 +45,9 @@ class PkiCertificateAuthorityFilterSetTest(TestCase):
 class ACMEAccountFilterSetTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.ca1 = PkiCertificateAuthority.objects.create(name="acme1", ca_type=CATypeChoices.ACME)
-        cls.ca2 = PkiCertificateAuthority.objects.create(name="acme2", ca_type=CATypeChoices.ACME)
-        ACMEAccount.objects.bulk_create(
+        cls.ca1 = manager(PkiCertificateAuthority).create(name="acme1", ca_type=CATypeChoices.ACME)
+        cls.ca2 = manager(PkiCertificateAuthority).create(name="acme2", ca_type=CATypeChoices.ACME)
+        manager(ACMEAccount).bulk_create(
             [
                 ACMEAccount(ca=cls.ca1, contact_email="a@example.com", account_key_ref="pki/a"),
                 ACMEAccount(ca=cls.ca1, contact_email="b@example.com", account_key_ref="pki/b"),
@@ -55,18 +56,18 @@ class ACMEAccountFilterSetTest(TestCase):
         )
 
     def test_ca_scope(self):
-        qs = ACMEAccount.objects.all()
+        qs = all_of(ACMEAccount)
         self.assertEqual(ACMEAccountFilterSet({"ca_id": [self.ca1.pk]}, qs).qs.count(), 2)
 
     def test_search(self):
-        self.assertEqual(ACMEAccountFilterSet({"q": "c@example.com"}, ACMEAccount.objects.all()).qs.count(), 1)
+        self.assertEqual(ACMEAccountFilterSet({"q": "c@example.com"}, all_of(ACMEAccount)).qs.count(), 1)
 
 
 class PkiCertificateFilterSetTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.ca = PkiCertificateAuthority.objects.create(name="int", ca_type=CATypeChoices.INTERNAL)
-        PkiCertificate.objects.bulk_create(
+        cls.ca = manager(PkiCertificateAuthority).create(name="int", ca_type=CATypeChoices.INTERNAL)
+        manager(PkiCertificate).bulk_create(
             [
                 PkiCertificate(
                     common_name="alpha.example.com",
@@ -95,28 +96,28 @@ class PkiCertificateFilterSetTest(TestCase):
 
     def test_ca_scope(self):
         self.assertEqual(
-            PkiCertificateFilterSet({"ca_id": [self.ca.pk]}, PkiCertificate.objects.all()).qs.count(),
+            PkiCertificateFilterSet({"ca_id": [self.ca.pk]}, all_of(PkiCertificate)).qs.count(),
             3,
         )
 
     def test_status(self):
         self.assertEqual(
-            PkiCertificateFilterSet({"status": ["active"]}, PkiCertificate.objects.all()).qs.count(),
+            PkiCertificateFilterSet({"status": ["active"]}, all_of(PkiCertificate)).qs.count(),
             2,
         )
 
     def test_dns_provider(self) -> None:
-        qs = PkiCertificateFilterSet({"dns_provider": ["cloudflare"]}, PkiCertificate.objects.all()).qs
+        qs = PkiCertificateFilterSet({"dns_provider": ["cloudflare"]}, all_of(PkiCertificate)).qs
         self.assertEqual([c.common_name for c in qs], ["gamma.example.com"])
 
     def test_key_algorithm(self):
         self.assertEqual(
-            PkiCertificateFilterSet({"key_algorithm": ["rsa2048"]}, PkiCertificate.objects.all()).qs.count(),
+            PkiCertificateFilterSet({"key_algorithm": ["rsa2048"]}, all_of(PkiCertificate)).qs.count(),
             1,
         )
 
     def test_search_common_name(self):
-        self.assertEqual(PkiCertificateFilterSet({"q": "gamma"}, PkiCertificate.objects.all()).qs.count(), 1)
+        self.assertEqual(PkiCertificateFilterSet({"q": "gamma"}, all_of(PkiCertificate)).qs.count(), 1)
 
     def test_search_san(self):
-        self.assertEqual(PkiCertificateFilterSet({"q": "www.beta"}, PkiCertificate.objects.all()).qs.count(), 1)
+        self.assertEqual(PkiCertificateFilterSet({"q": "www.beta"}, all_of(PkiCertificate)).qs.count(), 1)
