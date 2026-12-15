@@ -15,6 +15,7 @@ from netbox_pki.choices import (
     CATypeChoices,
     CertStatusChoices,
     ChallengeTypeChoices,
+    DnsProviderChoices,
     KeyAlgorithmChoices,
 )
 from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
@@ -122,6 +123,27 @@ class PkiCertificateModelTest(TestCase):
         make_cert(make_ca("ca-a", CATypeChoices.INTERNAL), "x.example.com")
         make_cert(make_ca("ca-b", CATypeChoices.INTERNAL), "x.example.com")
         self.assertEqual(PkiCertificate.objects.filter(common_name="x.example.com").count(), 2)
+
+    def test_dns_provider_blank_by_default(self) -> None:
+        cert = make_cert(make_ca("dp0", CATypeChoices.INTERNAL))
+        self.assertEqual(cert.dns_provider, "")
+
+    def test_dns01_requires_a_dns_provider(self) -> None:
+        ca = make_ca("dp1", CATypeChoices.INTERNAL)
+        cert = PkiCertificate(common_name="dns.example.com", ca=ca, key_ref="k", challenge_type=ChallengeTypeChoices.DNS01)
+        with self.assertRaises(ValidationError):
+            cert.full_clean()
+        cert.dns_provider = DnsProviderChoices.CLOUDFLARE
+        cert.full_clean()
+        self.assertEqual(cert.get_dns_provider_display(), "Cloudflare")
+
+    def test_dns_provider_only_for_dns01(self) -> None:
+        ca = make_ca("dp2", CATypeChoices.INTERNAL)
+        cert = PkiCertificate(
+            common_name="http.example.com", ca=ca, key_ref="k", dns_provider=DnsProviderChoices.CLOUDFLARE
+        )
+        with self.assertRaises(ValidationError):
+            cert.full_clean()
 
     def test_is_expiring_flagged_status(self):
         cert = make_cert(make_ca("s", CATypeChoices.INTERNAL), status=CertStatusChoices.EXPIRING)

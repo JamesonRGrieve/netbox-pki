@@ -66,3 +66,12 @@ class ChallengeTypeChoices(ChoiceSet):
         (DNS01, "DNS-01", "green"),
         (TLSALPN01, "TLS-ALPN-01", "purple"),
     ]
+
+
+class DnsProviderChoices(ChoiceSet):
+    """The DNS service that answers a certificate's DNS-01 challenge (its credentials stay in OpenBao)."""
+
+    CLOUDFLARE = "cloudflare"
+    CHOICES = [
+        (CLOUDFLARE, "Cloudflare", "orange"),
+    ]

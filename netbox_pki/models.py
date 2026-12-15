@@ -27,7 +27,7 @@ from django.urls import reverse
 from django.utils import timezone
 from netbox.models import NetBoxModel
 
-from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, KeyAlgorithmChoices
+from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, DnsProviderChoices, KeyAlgorithmChoices
 
 
 class PkiCertificateAuthority(NetBoxModel):
@@ -65,10 +65,10 @@ class PkiCertificateAuthority(NetBoxModel):
             ),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.name} ({self.ca_type})"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pki:pkicertificateauthority", args=[self.pk])
 
     def get_ca_type_color(self):
@@ -108,10 +108,10 @@ class ACMEAccount(NetBoxModel):
             ),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.contact_email} @ {self.ca.name}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pki:acmeaccount", args=[self.pk])
 
 
@@ -136,6 +136,13 @@ class PkiCertificate(NetBoxModel):
     )
     key_algorithm = models.CharField(max_length=16, choices=KeyAlgorithmChoices, default=KeyAlgorithmChoices.ECDSA_P256)
     challenge_type = models.CharField(max_length=16, choices=ChallengeTypeChoices, default=ChallengeTypeChoices.HTTP01)
+    dns_provider = models.CharField(
+        max_length=32,
+        choices=DnsProviderChoices,
+        blank=True,
+        default="",
+        help_text="The DNS service answering the DNS-01 challenge. Required for, and only for, DNS-01.",
+    )
     status = models.CharField(max_length=16, choices=CertStatusChoices, default=CertStatusChoices.PENDING)
     not_before = models.DateTimeField(null=True, blank=True)
     not_after = models.DateTimeField(null=True, blank=True)
@@ -162,10 +169,10 @@ class PkiCertificate(NetBoxModel):
             ),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.common_name} [{self.ca.name}]"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pki:pkicertificate", args=[self.pk])
 
     def get_status_color(self):
@@ -178,7 +185,7 @@ class PkiCertificate(NetBoxModel):
         return ChallengeTypeChoices.colors.get(self.challenge_type)
 
     @property
-    def is_expiring(self):
+    def is_expiring(self) -> bool:
         """Computed (not stored): True when the cert is inside its renewal window — either flagged
         ``expiring`` outright, or ``not_after`` is within ``renew_before_days`` of now. Returns
         False when ``not_after`` is unknown (a pending cert has no validity window yet)."""
@@ -188,9 +195,13 @@ class PkiCertificate(NetBoxModel):
             return False
         return timezone.now() >= self.not_after - timedelta(days=self.renew_before_days)
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.acme_account_id and self.acme_account.ca_id != self.ca_id:
             raise ValidationError("The ACME account must belong to the issuing CA.")
         if self.ca_id and self.ca.ca_type == CATypeChoices.ACME and not self.acme_account_id:
             raise ValidationError("An ACME-issued certificate requires an ACME account.")
+        if self.challenge_type == ChallengeTypeChoices.DNS01 and not self.dns_provider:
+            raise ValidationError({"dns_provider": "A DNS-01 certificate needs the DNS provider that answers it."})
+        if self.dns_provider and self.challenge_type != ChallengeTypeChoices.DNS01:
+            raise ValidationError({"dns_provider": "Only a DNS-01 certificate has a DNS provider."})

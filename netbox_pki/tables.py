@@ -57,6 +57,7 @@ class PkiCertificateTable(NetBoxTable):
     service_instance = tables.Column(linkify=True)
     key_algorithm = columns.ChoiceFieldColumn()
     challenge_type = columns.ChoiceFieldColumn()
+    dns_provider = columns.ChoiceFieldColumn()
     status = columns.ChoiceFieldColumn()
     auto_renew = columns.BooleanColumn()
     is_expiring = columns.BooleanColumn(verbose_name="Expiring")
@@ -72,6 +73,7 @@ class PkiCertificateTable(NetBoxTable):
             "acme_account",
             "key_algorithm",
             "challenge_type",
+            "dns_provider",
             "status",
             "not_before",
             "not_after",

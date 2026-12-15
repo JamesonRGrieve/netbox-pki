@@ -3,7 +3,13 @@
 
 from django.test import TestCase
 
-from netbox_pki.choices import CATypeChoices, CertStatusChoices, KeyAlgorithmChoices
+from netbox_pki.choices import (
+    CATypeChoices,
+    CertStatusChoices,
+    ChallengeTypeChoices,
+    DnsProviderChoices,
+    KeyAlgorithmChoices,
+)
 from netbox_pki.filtersets import (
     ACMEAccountFilterSet,
     PkiCertificateAuthorityFilterSet,
@@ -81,6 +87,8 @@ class PkiCertificateFilterSetTest(TestCase):
                     ca=cls.ca,
                     key_ref="pki/3",
                     status=CertStatusChoices.ACTIVE,
+                    challenge_type=ChallengeTypeChoices.DNS01,
+                    dns_provider=DnsProviderChoices.CLOUDFLARE,
                 ),
             ]
         )
@@ -96,6 +104,10 @@ class PkiCertificateFilterSetTest(TestCase):
             PkiCertificateFilterSet({"status": ["active"]}, PkiCertificate.objects.all()).qs.count(),
             2,
         )
+
+    def test_dns_provider(self) -> None:
+        qs = PkiCertificateFilterSet({"dns_provider": ["cloudflare"]}, PkiCertificate.objects.all()).qs
+        self.assertEqual([c.common_name for c in qs], ["gamma.example.com"])
 
     def test_key_algorithm(self):
         self.assertEqual(

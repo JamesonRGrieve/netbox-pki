@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import django_filters
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
 
-from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, KeyAlgorithmChoices
+from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, DnsProviderChoices, KeyAlgorithmChoices
 from .models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
 # Explicit FK filters: django-filter does NOT derive `<fk>_id` from a bare FK in Meta.fields, so
@@ -17,7 +17,7 @@ class PkiCertificateAuthorityFilterSet(NetBoxModelFilterSet):
         model = PkiCertificateAuthority
         fields = ["id", "name", "acme_directory_url", "contact_email", "ca_cert_ref", "trust_refid"]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[PkiCertificateAuthority], name: str, value: str) -> QuerySet[PkiCertificateAuthority]:
         return queryset.filter(
             Q(name__icontains=value) | Q(contact_email__icontains=value) | Q(acme_directory_url__icontains=value)
         )
@@ -38,7 +38,7 @@ class ACMEAccountFilterSet(NetBoxModelFilterSet):
         model = ACMEAccount
         fields = ["id", "contact_email", "account_key_ref", "eab_kid", "directory_url"]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[ACMEAccount], name: str, value: str) -> QuerySet[ACMEAccount]:
         return queryset.filter(
             Q(contact_email__icontains=value) | Q(ca__name__icontains=value) | Q(eab_kid__icontains=value)
         )
@@ -59,6 +59,7 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
     )
     key_algorithm = django_filters.MultipleChoiceFilter(choices=KeyAlgorithmChoices)
     challenge_type = django_filters.MultipleChoiceFilter(choices=ChallengeTypeChoices)
+    dns_provider = django_filters.MultipleChoiceFilter(choices=DnsProviderChoices)
     status = django_filters.MultipleChoiceFilter(choices=CertStatusChoices)
 
     class Meta:
@@ -73,7 +74,7 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
             "service_instance_id",
         ]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[PkiCertificate], name: str, value: str) -> QuerySet[PkiCertificate]:
         return queryset.filter(
             Q(common_name__icontains=value) | Q(sans__icontains=value) | Q(ca__name__icontains=value)
         )
