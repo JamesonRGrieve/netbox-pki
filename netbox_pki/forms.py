@@ -59,9 +59,7 @@ class PkiCertificateForm(NetBoxModelForm):
     fieldsets = (
         FieldSet("common_name", "sans", "ca", "acme_account", name="Subject / issuer"),
         FieldSet("key_algorithm", "challenge_type", "status", name="Issuance"),
-        FieldSet(
-            "not_before", "not_after", "auto_renew", "renew_before_days", name="Validity / renewal"
-        ),
+        FieldSet("not_before", "not_after", "auto_renew", "renew_before_days", name="Validity / renewal"),
         FieldSet("key_ref", "cert_ref", "service_instance", name="Storage / binding"),
     )
 
@@ -94,17 +92,13 @@ class PkiCertificateAuthorityFilterForm(NetBoxModelFilterSetForm):
 
 class ACMEAccountFilterForm(NetBoxModelFilterSetForm):
     model = ACMEAccount
-    ca_id = DynamicModelMultipleChoiceField(
-        queryset=PkiCertificateAuthority.objects.all(), required=False, label="CA"
-    )
+    ca_id = DynamicModelMultipleChoiceField(queryset=PkiCertificateAuthority.objects.all(), required=False, label="CA")
     tag = TagFilterField(ACMEAccount)
 
 
 class PkiCertificateFilterForm(NetBoxModelFilterSetForm):
     model = PkiCertificate
-    ca_id = DynamicModelMultipleChoiceField(
-        queryset=PkiCertificateAuthority.objects.all(), required=False, label="CA"
-    )
+    ca_id = DynamicModelMultipleChoiceField(queryset=PkiCertificateAuthority.objects.all(), required=False, label="CA")
     acme_account_id = DynamicModelMultipleChoiceField(
         queryset=ACMEAccount.objects.all(), required=False, label="ACME account"
     )

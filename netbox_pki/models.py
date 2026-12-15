@@ -48,9 +48,7 @@ class PkiCertificateAuthority(NetBoxModel):
         max_length=13,
         blank=True,
         default="",
-        validators=[
-            RegexValidator(r"^[0-9a-f]{13}$", "13 lowercase hex characters (OPNsense refid).")
-        ],
+        validators=[RegexValidator(r"^[0-9a-f]{13}$", "13 lowercase hex characters (OPNsense refid).")],
         help_text="Fixed trust-store reference id an appliance keys this CA by (OPNsense refid), so a "
         "frontend's client-auth CA list can reference it deterministically. Blank = not in a store.",
     )
@@ -83,9 +81,7 @@ class ACMEAccount(NetBoxModel):
     ``eab_hmac_ref`` carry External Account Binding for CAs that require it (e.g. ZeroSSL, an
     internal step-ca)."""
 
-    ca = models.ForeignKey(
-        PkiCertificateAuthority, on_delete=models.CASCADE, related_name="acme_accounts"
-    )
+    ca = models.ForeignKey(PkiCertificateAuthority, on_delete=models.CASCADE, related_name="acme_accounts")
     contact_email = models.EmailField()
     account_key_ref = models.CharField(
         max_length=255, help_text="OpenBao path to the ACME account key — NEVER the key."
@@ -134,33 +130,19 @@ class PkiCertificate(NetBoxModel):
         blank=True,
         help_text="Subject alternative names.",
     )
-    ca = models.ForeignKey(
-        PkiCertificateAuthority, on_delete=models.PROTECT, related_name="certificates"
-    )
+    ca = models.ForeignKey(PkiCertificateAuthority, on_delete=models.PROTECT, related_name="certificates")
     acme_account = models.ForeignKey(
         ACMEAccount, on_delete=models.SET_NULL, null=True, blank=True, related_name="certificates"
     )
-    key_algorithm = models.CharField(
-        max_length=16, choices=KeyAlgorithmChoices, default=KeyAlgorithmChoices.ECDSA_P256
-    )
-    challenge_type = models.CharField(
-        max_length=16, choices=ChallengeTypeChoices, default=ChallengeTypeChoices.HTTP01
-    )
-    status = models.CharField(
-        max_length=16, choices=CertStatusChoices, default=CertStatusChoices.PENDING
-    )
+    key_algorithm = models.CharField(max_length=16, choices=KeyAlgorithmChoices, default=KeyAlgorithmChoices.ECDSA_P256)
+    challenge_type = models.CharField(max_length=16, choices=ChallengeTypeChoices, default=ChallengeTypeChoices.HTTP01)
+    status = models.CharField(max_length=16, choices=CertStatusChoices, default=CertStatusChoices.PENDING)
     not_before = models.DateTimeField(null=True, blank=True)
     not_after = models.DateTimeField(null=True, blank=True)
     auto_renew = models.BooleanField(default=True)
-    renew_before_days = models.PositiveIntegerField(
-        default=30, help_text="Renew this many days before not_after."
-    )
-    key_ref = models.CharField(
-        max_length=255, help_text="OpenBao path to the private key — NEVER the key."
-    )
-    cert_ref = models.CharField(
-        max_length=255, blank=True, help_text="OpenBao path to the issued cert/fullchain."
-    )
+    renew_before_days = models.PositiveIntegerField(default=30, help_text="Renew this many days before not_after.")
+    key_ref = models.CharField(max_length=255, help_text="OpenBao path to the private key — NEVER the key.")
+    cert_ref = models.CharField(max_length=255, blank=True, help_text="OpenBao path to the issued cert/fullchain.")
     service_instance = models.ForeignKey(
         "netbox_services.ServiceInstance",
         on_delete=models.SET_NULL,

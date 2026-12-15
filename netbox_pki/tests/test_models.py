@@ -59,9 +59,7 @@ class PkiCertificateAuthorityModelTest(TestCase):
 
     def test_trust_refid_rejects_non_refid(self):
         for bad in ("0E2133FA11CA0", "0e2133fa11ca", "0e2133fa11ca00", "zz2133fa11ca0"):
-            ca = PkiCertificateAuthority(
-                name=f"bad-{bad}", ca_type=CATypeChoices.INTERNAL, trust_refid=bad
-            )
+            ca = PkiCertificateAuthority(name=f"bad-{bad}", ca_type=CATypeChoices.INTERNAL, trust_refid=bad)
             with self.assertRaises(ValidationError):
                 ca.full_clean()
 
@@ -149,16 +147,12 @@ class PkiCertificateModelTest(TestCase):
     def test_clean_account_must_match_ca(self):
         ca1, ca2 = make_ca("ca1"), make_ca("ca2")
         acct = make_account(ca2)
-        cert = PkiCertificate(
-            common_name="mismatch.example.com", ca=ca1, acme_account=acct, key_ref="pki/k"
-        )
+        cert = PkiCertificate(common_name="mismatch.example.com", ca=ca1, acme_account=acct, key_ref="pki/k")
         with self.assertRaises(ValidationError):
             cert.clean()
 
     def test_clean_internal_ca_no_account_ok(self):
-        cert = PkiCertificate(
-            common_name="ok.example.com", ca=make_ca("int", CATypeChoices.INTERNAL), key_ref="pki/k"
-        )
+        cert = PkiCertificate(common_name="ok.example.com", ca=make_ca("int", CATypeChoices.INTERNAL), key_ref="pki/k")
         cert.clean()  # no raise
 
     def test_ca_protect_on_delete_with_certs(self):

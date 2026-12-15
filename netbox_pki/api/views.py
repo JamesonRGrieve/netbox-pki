@@ -23,8 +23,6 @@ class ACMEAccountViewSet(NetBoxModelViewSet):
 
 
 class PkiCertificateViewSet(NetBoxModelViewSet):
-    queryset = PkiCertificate.objects.prefetch_related(
-        "ca", "acme_account", "service_instance", "tags"
-    )
+    queryset = PkiCertificate.objects.prefetch_related("ca", "acme_account", "service_instance", "tags")
     serializer_class = PkiCertificateSerializer
     filterset_class = filtersets.PkiCertificateFilterSet
