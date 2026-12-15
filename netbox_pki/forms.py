@@ -8,7 +8,7 @@ from utilities.forms.fields import (
 )
 from utilities.forms.rendering import FieldSet
 
-from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, KeyAlgorithmChoices
+from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, DnsProviderChoices, KeyAlgorithmChoices
 from .models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
 
@@ -58,7 +58,7 @@ class PkiCertificateForm(NetBoxModelForm):
 
     fieldsets = (
         FieldSet("common_name", "sans", "ca", "acme_account", name="Subject / issuer"),
-        FieldSet("key_algorithm", "challenge_type", "status", name="Issuance"),
+        FieldSet("key_algorithm", "challenge_type", "dns_provider", "status", name="Issuance"),
         FieldSet("not_before", "not_after", "auto_renew", "renew_before_days", name="Validity / renewal"),
         FieldSet("key_ref", "cert_ref", "service_instance", name="Storage / binding"),
     )
@@ -72,6 +72,7 @@ class PkiCertificateForm(NetBoxModelForm):
             "acme_account",
             "key_algorithm",
             "challenge_type",
+            "dns_provider",
             "status",
             "not_before",
             "not_after",
@@ -104,6 +105,7 @@ class PkiCertificateFilterForm(NetBoxModelFilterSetForm):
     )
     key_algorithm = forms.MultipleChoiceField(choices=KeyAlgorithmChoices, required=False)
     challenge_type = forms.MultipleChoiceField(choices=ChallengeTypeChoices, required=False)
+    dns_provider = forms.MultipleChoiceField(choices=DnsProviderChoices, required=False)
     status = forms.MultipleChoiceField(choices=CertStatusChoices, required=False)
     auto_renew = forms.NullBooleanField(required=False)
     tag = TagFilterField(PkiCertificate)

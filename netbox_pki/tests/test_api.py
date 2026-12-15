@@ -105,5 +105,6 @@ class PkiCertificateAPITest(_CRUD):
                 "key_ref": "pki/certs/k3",
                 "status": "active",
                 "challenge_type": "dns01",
+                "dns_provider": "cloudflare",
             },
         ]

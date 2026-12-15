@@ -72,6 +72,7 @@ class PkiCertificateSerializer(NetBoxModelSerializer):
             "acme_account",
             "key_algorithm",
             "challenge_type",
+            "dns_provider",
             "status",
             "not_before",
             "not_after",

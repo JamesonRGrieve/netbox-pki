@@ -66,7 +66,7 @@ holds the structure; OpenBao holds the secret.
 | File | Responsibility |
 |------|----------------|
 | `__init__.py` | `PluginConfig` — name `netbox_pki`, `base_url='pki'`, min/max 4.6, `required_plugins=["netbox_services"]` |
-| `choices.py` | `ChoiceSet`s: `CATypeChoices`, `CertStatusChoices`, `KeyAlgorithmChoices`, `ChallengeTypeChoices` |
+| `choices.py` | `ChoiceSet`s: `CATypeChoices`, `CertStatusChoices`, `KeyAlgorithmChoices`, `ChallengeTypeChoices`, `DnsProviderChoices` |
 | `models.py` | the 3 models below (with `clean()` ACME-account rules) |
 | `migrations/0001_initial.py` | hand-authored (NetBox disables makemigrations in prod); verify with `makemigrations --check --dry-run`; deps: dcim and extras by `__first__` (NetBox squashes core initials; `test_migrations` holds it), `netbox_services.0001_initial` |
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST (`NetBoxModelViewSet`, `NetBoxRouter`) — the contract the provider + seeder read; nests netbox_services serializer; exposes `is_expiring` read-only |
@@ -84,7 +84,9 @@ the co-installed `netbox_ssl` plugin's own `Certificate` / `CertificateAuthority
   `eab_hmac_ref`(OpenBao path)·`directory_url`; unique `(ca, contact_email)`.
 - **PkiCertificate** (UI "Certificate"; FK CA `PROTECT`; FK ACMEAccount; FK `netbox_services.ServiceInstance`):
   `common_name`·`sans`(ArrayField)·`key_algorithm`·`challenge_type`·`status`·`not_before`/
-  `not_after`·`auto_renew`·`renew_before_days`·`key_ref`(OpenBao path)·`cert_ref`(OpenBao path);
+  `not_after`·`auto_renew`·`renew_before_days`·`key_ref`(OpenBao path)·`cert_ref`(OpenBao path)·
+  `dns_provider`(`DnsProviderChoices`: cloudflare; required for and only for DNS-01, migration 0003, typed home of
+  the netbox_ssl custom field `dns_provider`);
   unique `(common_name, ca)`; `clean()` gates ACME CAs to require a same-CA account; **`is_expiring`
   is a computed property, NOT a stored column**.
 
