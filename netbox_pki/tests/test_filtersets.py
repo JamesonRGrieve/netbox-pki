@@ -29,14 +29,10 @@ class PkiCertificateAuthorityFilterSetTest(TestCase):
         self.assertEqual(list(qs), [self.ca2])
 
     def test_ca_type(self):
-        self.assertEqual(
-            PkiCertificateAuthorityFilterSet({"ca_type": ["acme"]}, self.queryset).qs.count(), 1
-        )
+        self.assertEqual(PkiCertificateAuthorityFilterSet({"ca_type": ["acme"]}, self.queryset).qs.count(), 1)
 
     def test_search(self):
-        self.assertEqual(
-            PkiCertificateAuthorityFilterSet({"q": "corp"}, self.queryset).qs.count(), 1
-        )
+        self.assertEqual(PkiCertificateAuthorityFilterSet({"q": "corp"}, self.queryset).qs.count(), 1)
 
 
 class ACMEAccountFilterSetTest(TestCase):
@@ -57,9 +53,7 @@ class ACMEAccountFilterSetTest(TestCase):
         self.assertEqual(ACMEAccountFilterSet({"ca_id": [self.ca1.pk]}, qs).qs.count(), 2)
 
     def test_search(self):
-        self.assertEqual(
-            ACMEAccountFilterSet({"q": "c@example.com"}, ACMEAccount.objects.all()).qs.count(), 1
-        )
+        self.assertEqual(ACMEAccountFilterSet({"q": "c@example.com"}, ACMEAccount.objects.all()).qs.count(), 1)
 
 
 class PkiCertificateFilterSetTest(TestCase):
@@ -93,34 +87,24 @@ class PkiCertificateFilterSetTest(TestCase):
 
     def test_ca_scope(self):
         self.assertEqual(
-            PkiCertificateFilterSet(
-                {"ca_id": [self.ca.pk]}, PkiCertificate.objects.all()
-            ).qs.count(),
+            PkiCertificateFilterSet({"ca_id": [self.ca.pk]}, PkiCertificate.objects.all()).qs.count(),
             3,
         )
 
     def test_status(self):
         self.assertEqual(
-            PkiCertificateFilterSet(
-                {"status": ["active"]}, PkiCertificate.objects.all()
-            ).qs.count(),
+            PkiCertificateFilterSet({"status": ["active"]}, PkiCertificate.objects.all()).qs.count(),
             2,
         )
 
     def test_key_algorithm(self):
         self.assertEqual(
-            PkiCertificateFilterSet(
-                {"key_algorithm": ["rsa2048"]}, PkiCertificate.objects.all()
-            ).qs.count(),
+            PkiCertificateFilterSet({"key_algorithm": ["rsa2048"]}, PkiCertificate.objects.all()).qs.count(),
             1,
         )
 
     def test_search_common_name(self):
-        self.assertEqual(
-            PkiCertificateFilterSet({"q": "gamma"}, PkiCertificate.objects.all()).qs.count(), 1
-        )
+        self.assertEqual(PkiCertificateFilterSet({"q": "gamma"}, PkiCertificate.objects.all()).qs.count(), 1)
 
     def test_search_san(self):
-        self.assertEqual(
-            PkiCertificateFilterSet({"q": "www.beta"}, PkiCertificate.objects.all()).qs.count(), 1
-        )
+        self.assertEqual(PkiCertificateFilterSet({"q": "www.beta"}, PkiCertificate.objects.all()).qs.count(), 1)

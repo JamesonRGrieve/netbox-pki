@@ -19,9 +19,7 @@ class PkiCertificateAuthorityFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(name__icontains=value)
-            | Q(contact_email__icontains=value)
-            | Q(acme_directory_url__icontains=value)
+            Q(name__icontains=value) | Q(contact_email__icontains=value) | Q(acme_directory_url__icontains=value)
         )
 
 
@@ -42,9 +40,7 @@ class ACMEAccountFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(contact_email__icontains=value)
-            | Q(ca__name__icontains=value)
-            | Q(eab_kid__icontains=value)
+            Q(contact_email__icontains=value) | Q(ca__name__icontains=value) | Q(eab_kid__icontains=value)
         )
 
 
@@ -79,7 +75,5 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(common_name__icontains=value)
-            | Q(sans__icontains=value)
-            | Q(ca__name__icontains=value)
+            Q(common_name__icontains=value) | Q(sans__icontains=value) | Q(ca__name__icontains=value)
         )

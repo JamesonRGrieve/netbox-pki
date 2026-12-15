@@ -65,12 +65,7 @@ class ACMEAccountAPITest(_CRUD):
             name="acme-ca", ca_type="acme", acme_directory_url="https://acme.example/dir"
         )
         ACMEAccount.objects.bulk_create(
-            [
-                ACMEAccount(
-                    ca=ca, contact_email=f"e{i}@example.com", account_key_ref=f"pki/acme/{i}"
-                )
-                for i in range(3)
-            ]
+            [ACMEAccount(ca=ca, contact_email=f"e{i}@example.com", account_key_ref=f"pki/acme/{i}") for i in range(3)]
         )
         cls.create_data = [
             {"ca": ca.pk, "contact_email": "k1@example.com", "account_key_ref": "pki/acme/k1"},
@@ -93,10 +88,7 @@ class PkiCertificateAPITest(_CRUD):
     def setUpTestData(cls):
         ca = PkiCertificateAuthority.objects.create(name="cert-ca", ca_type=CATypeChoices.INTERNAL)
         PkiCertificate.objects.bulk_create(
-            [
-                PkiCertificate(common_name=f"exist{i}.example.com", ca=ca, key_ref=f"pki/certs/{i}")
-                for i in range(3)
-            ]
+            [PkiCertificate(common_name=f"exist{i}.example.com", ca=ca, key_ref=f"pki/certs/{i}") for i in range(3)]
         )
         cls.create_data = [
             {"common_name": "k1.example.com", "ca": ca.pk, "key_ref": "pki/certs/k1"},
