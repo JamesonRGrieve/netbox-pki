@@ -15,12 +15,12 @@ class CATypeChoices(ChoiceSet):
     ACME = "acme"
     EXTERNAL = "external"
     SELF_SIGNED = "self_signed"
-    CHOICES = [
+    CHOICES = (
         (INTERNAL, "Internal", "blue"),
         (ACME, "ACME", "green"),
         (EXTERNAL, "External", "orange"),
         (SELF_SIGNED, "Self-signed", "gray"),
-    ]
+    )
 
 
 class CertStatusChoices(ChoiceSet):
@@ -31,13 +31,13 @@ class CertStatusChoices(ChoiceSet):
     EXPIRING = "expiring"
     EXPIRED = "expired"
     REVOKED = "revoked"
-    CHOICES = [
+    CHOICES = (
         (PENDING, "Pending", "gray"),
         (ACTIVE, "Active", "green"),
         (EXPIRING, "Expiring", "orange"),
         (EXPIRED, "Expired", "red"),
         (REVOKED, "Revoked", "black"),
-    ]
+    )
 
 
 class KeyAlgorithmChoices(ChoiceSet):
@@ -47,12 +47,12 @@ class KeyAlgorithmChoices(ChoiceSet):
     RSA4096 = "rsa4096"
     ECDSA_P256 = "ecdsa_p256"
     ECDSA_P384 = "ecdsa_p384"
-    CHOICES = [
+    CHOICES = (
         (RSA2048, "RSA 2048", "blue"),
         (RSA4096, "RSA 4096", "indigo"),
         (ECDSA_P256, "ECDSA P-256", "green"),
         (ECDSA_P384, "ECDSA P-384", "teal"),
-    ]
+    )
 
 
 class ChallengeTypeChoices(ChoiceSet):
@@ -61,11 +61,11 @@ class ChallengeTypeChoices(ChoiceSet):
     HTTP01 = "http01"
     DNS01 = "dns01"
     TLSALPN01 = "tlsalpn01"
-    CHOICES = [
+    CHOICES = (
         (HTTP01, "HTTP-01", "blue"),
         (DNS01, "DNS-01", "green"),
         (TLSALPN01, "TLS-ALPN-01", "purple"),
-    ]
+    )
 
 
 class DnsProviderChoices(ChoiceSet):

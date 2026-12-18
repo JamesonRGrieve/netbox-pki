@@ -15,7 +15,7 @@ class PkiCertificateAuthorityFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = PkiCertificateAuthority
-        fields = ["id", "name", "acme_directory_url", "contact_email", "ca_cert_ref", "trust_refid"]
+        fields = ("id", "name", "acme_directory_url", "contact_email", "ca_cert_ref", "trust_refid")
 
     def search(
         self, queryset: QuerySet[PkiCertificateAuthority], name: str, value: str
@@ -38,7 +38,7 @@ class ACMEAccountFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ACMEAccount
-        fields = ["id", "contact_email", "account_key_ref", "eab_kid", "directory_url"]
+        fields = ("id", "contact_email", "account_key_ref", "eab_kid", "directory_url")
 
     def search(self, queryset: QuerySet[ACMEAccount], name: str, value: str) -> QuerySet[ACMEAccount]:
         return queryset.filter(
@@ -66,7 +66,7 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = PkiCertificate
-        fields = [
+        fields = (
             "id",
             "common_name",
             "auto_renew",
@@ -74,7 +74,7 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
             "key_ref",
             "cert_ref",
             "service_instance_id",
-        ]
+        )
 
     def search(self, queryset: QuerySet[PkiCertificate], name: str, value: str) -> QuerySet[PkiCertificate]:
         return queryset.filter(

@@ -7,6 +7,7 @@ ACME-account rows use distinct emails on one CA (unique per (ca, contact_email))
 """
 
 import unittest
+from typing import Any, ClassVar
 
 from utilities.testing import APIViewTestCases
 
@@ -35,8 +36,8 @@ class _CRUD(
 
 class PkiCertificateAuthorityAPITest(_CRUD):
     model = PkiCertificateAuthority
-    brief_fields = ["ca_type", "display", "id", "name", "url"]
-    bulk_update_data = {"contact_email": "ops@example.com"}
+    brief_fields: ClassVar[Any] = ["ca_type", "display", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"contact_email": "ops@example.com"}
 
     @classmethod
     def setUpTestData(cls):
@@ -56,8 +57,8 @@ class PkiCertificateAuthorityAPITest(_CRUD):
 
 class ACMEAccountAPITest(_CRUD):
     model = ACMEAccount
-    brief_fields = ["ca", "contact_email", "display", "id", "url"]
-    bulk_update_data = {"eab_kid": "kid-rotated"}
+    brief_fields: ClassVar[Any] = ["ca", "contact_email", "display", "id", "url"]
+    bulk_update_data: ClassVar[Any] = {"eab_kid": "kid-rotated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -81,8 +82,8 @@ class ACMEAccountAPITest(_CRUD):
 
 class PkiCertificateAPITest(_CRUD):
     model = PkiCertificate
-    brief_fields = ["ca", "common_name", "display", "id", "status", "url"]
-    bulk_update_data = {"auto_renew": False}
+    brief_fields: ClassVar[Any] = ["ca", "common_name", "display", "id", "status", "url"]
+    bulk_update_data: ClassVar[Any] = {"auto_renew": False}
 
     @classmethod
     def setUpTestData(cls):

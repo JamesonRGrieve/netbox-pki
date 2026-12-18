@@ -20,7 +20,7 @@ class PkiCertificateAuthorityForm(NetBoxModelForm):
 
     class Meta:
         model = PkiCertificateAuthority
-        fields = [
+        fields = (
             "name",
             "ca_type",
             "acme_directory_url",
@@ -28,7 +28,7 @@ class PkiCertificateAuthorityForm(NetBoxModelForm):
             "ca_cert_ref",
             "trust_refid",
             "tags",
-        ]
+        )
 
 
 class ACMEAccountForm(NetBoxModelForm):
@@ -41,7 +41,7 @@ class ACMEAccountForm(NetBoxModelForm):
 
     class Meta:
         model = ACMEAccount
-        fields = [
+        fields = (
             "ca",
             "contact_email",
             "account_key_ref",
@@ -49,7 +49,7 @@ class ACMEAccountForm(NetBoxModelForm):
             "eab_hmac_ref",
             "directory_url",
             "tags",
-        ]
+        )
 
 
 class PkiCertificateForm(NetBoxModelForm):
@@ -65,7 +65,7 @@ class PkiCertificateForm(NetBoxModelForm):
 
     class Meta:
         model = PkiCertificate
-        fields = [
+        fields = (
             "common_name",
             "sans",
             "ca",
@@ -82,7 +82,7 @@ class PkiCertificateForm(NetBoxModelForm):
             "cert_ref",
             "service_instance",
             "tags",
-        ]
+        )
 
 
 class PkiCertificateAuthorityFilterForm(NetBoxModelFilterSetForm):
