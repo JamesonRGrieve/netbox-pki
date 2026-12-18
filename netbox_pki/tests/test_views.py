@@ -6,9 +6,9 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 from netbox_services.orm import manager
 
+from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
 _django_test: Any = import_module("django.test")
 _django_urls: Any = import_module("django.urls")
