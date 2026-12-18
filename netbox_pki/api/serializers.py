@@ -11,7 +11,7 @@ class PkiCertificateAuthoritySerializer(NetBoxModelSerializer):
 
     class Meta:
         model = PkiCertificateAuthority
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -25,8 +25,8 @@ class PkiCertificateAuthoritySerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "name", "ca_type"]
+        )
+        brief_fields = ("id", "url", "display", "name", "ca_type")
 
 
 class ACMEAccountSerializer(NetBoxModelSerializer):
@@ -35,7 +35,7 @@ class ACMEAccountSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ACMEAccount
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -49,8 +49,8 @@ class ACMEAccountSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "ca", "contact_email"]
+        )
+        brief_fields = ("id", "url", "display", "ca", "contact_email")
 
 
 class PkiCertificateSerializer(NetBoxModelSerializer):
@@ -62,7 +62,7 @@ class PkiCertificateSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = PkiCertificate
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -86,5 +86,5 @@ class PkiCertificateSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "common_name", "ca", "status"]
+        )
+        brief_fields = ("id", "url", "display", "common_name", "ca", "status")

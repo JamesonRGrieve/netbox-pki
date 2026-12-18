@@ -19,9 +19,9 @@ OpenBao path references (the netbox-services convention); the key/secret value s
 
 from datetime import timedelta
 
+from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
-from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -54,16 +54,16 @@ class PkiCertificateAuthority(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
         verbose_name = "Certificate Authority"
         verbose_name_plural = "Certificate Authorities"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["trust_refid"],
                 condition=~models.Q(trust_refid=""),
                 name="netbox_pki_ca_unique_trust_refid",
             ),
-        ]
+        )
 
     def __str__(self) -> str:
         return f"{self.name} ({self.ca_type})"
@@ -99,14 +99,14 @@ class ACMEAccount(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["ca", "contact_email"]
+        ordering = ("ca", "contact_email")
         verbose_name = "ACME Account"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["ca", "contact_email"],
                 name="netbox_pki_acmeaccount_unique_ca_contact_email",
             ),
-        ]
+        )
 
     def __str__(self) -> str:
         return f"{self.contact_email} @ {self.ca.name}"
@@ -160,14 +160,14 @@ class PkiCertificate(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["common_name", "ca"]
+        ordering = ("common_name", "ca")
         verbose_name = "Certificate"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["common_name", "ca"],
                 name="netbox_pki_certificate_unique_common_name_ca",
             ),
-        ]
+        )
 
     def __str__(self) -> str:
         return f"{self.common_name} [{self.ca.name}]"
