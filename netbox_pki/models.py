@@ -18,6 +18,7 @@ OpenBao path references (the netbox-services convention); the key/secret value s
 """
 
 from datetime import timedelta
+from typing import ClassVar
 
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
@@ -54,7 +55,7 @@ class PkiCertificateAuthority(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("name",)
+        ordering: ClassVar[list[str]] = ["name"]
         verbose_name = "Certificate Authority"
         verbose_name_plural = "Certificate Authorities"
         constraints = (
@@ -99,7 +100,7 @@ class ACMEAccount(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("ca", "contact_email")
+        ordering: ClassVar[list[str]] = ["ca", "contact_email"]
         verbose_name = "ACME Account"
         constraints = (
             models.UniqueConstraint(
@@ -160,7 +161,7 @@ class PkiCertificate(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("common_name", "ca")
+        ordering: ClassVar[list[str]] = ["common_name", "ca"]
         verbose_name = "Certificate"
         constraints = (
             models.UniqueConstraint(
