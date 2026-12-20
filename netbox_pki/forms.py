@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
@@ -20,7 +22,7 @@ class PkiCertificateAuthorityForm(NetBoxModelForm):
 
     class Meta:
         model = PkiCertificateAuthority
-        fields = (
+        fields: tuple[str, ...] = (
             "name",
             "ca_type",
             "acme_directory_url",
@@ -41,7 +43,7 @@ class ACMEAccountForm(NetBoxModelForm):
 
     class Meta:
         model = ACMEAccount
-        fields = (
+        fields: tuple[str, ...] = (
             "ca",
             "contact_email",
             "account_key_ref",

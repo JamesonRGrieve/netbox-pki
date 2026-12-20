@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_services.api.serializers import ServiceInstanceSerializer
@@ -11,7 +13,7 @@ class PkiCertificateAuthoritySerializer(NetBoxModelSerializer):
 
     class Meta:
         model = PkiCertificateAuthority
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -26,7 +28,7 @@ class PkiCertificateAuthoritySerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "name", "ca_type")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "ca_type")
 
 
 class ACMEAccountSerializer(NetBoxModelSerializer):
@@ -35,7 +37,7 @@ class ACMEAccountSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ACMEAccount
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -50,7 +52,7 @@ class ACMEAccountSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "ca", "contact_email")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "ca", "contact_email")
 
 
 class PkiCertificateSerializer(NetBoxModelSerializer):
@@ -87,4 +89,4 @@ class PkiCertificateSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "common_name", "ca", "status")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "common_name", "ca", "status")
