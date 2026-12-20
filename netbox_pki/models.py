@@ -179,6 +179,7 @@ class PkiCertificate(NetBoxModel):
         related_name="certificates",
         help_text="The netbox-services instance that terminates TLS with this cert (composition link).",
     )
+    service_instance_id: int | None
 
     ca_id: int
     acme_account_id: int | None
