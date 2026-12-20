@@ -10,7 +10,7 @@ def _item(model: str, label: str) -> PluginMenuItem:
     )
 
 
-menu = PluginMenu(
+menu: PluginMenu = PluginMenu(
     label="PKI",
     groups=(
         ("Certificate Authorities", (_item("pkicertificateauthority", "Certificate Authorities"),)),

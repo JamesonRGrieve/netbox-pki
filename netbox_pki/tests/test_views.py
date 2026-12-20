@@ -6,17 +6,14 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
+from django.test import TestCase
+from django.urls import reverse
 from netbox_services.orm import manager
 
 from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
-_django_test: Any = import_module("django.test")
-_django_urls: Any = import_module("django.urls")
-_TestCase: Any = _django_test.TestCase
-_reverse: Any = _django_urls.reverse
 
-
-class PkiViewsTest(_TestCase):
+class PkiViewsTest(TestCase):
     user: Any
     objects: dict[str, Any]
 
@@ -46,6 +43,6 @@ class PkiViewsTest(_TestCase):
                 (f"plugins:netbox_pki:{name}_delete", {"pk": obj.pk}),
             ):
                 with self.subTest(route=route):
-                    resp = self.client.get(_reverse(route, kwargs=kwargs))
+                    resp = self.client.get(reverse(route, kwargs=kwargs))
                     expected = (200, 302) if route.endswith("_delete") else (200,)
                     self.assertIn(resp.status_code, expected)

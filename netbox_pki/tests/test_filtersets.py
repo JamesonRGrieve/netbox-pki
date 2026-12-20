@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from django.test import TestCase
 from netbox_services.orm import all_of, manager
 
@@ -20,9 +22,15 @@ from netbox_pki.filtersets import (
 )
 from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+
 
 class PkiCertificateAuthorityFilterSetTest(TestCase):
-    queryset = all_of(PkiCertificateAuthority)
+    ca1: PkiCertificateAuthority
+    ca2: PkiCertificateAuthority
+
+    queryset: QuerySet[PkiCertificateAuthority] = all_of(PkiCertificateAuthority)
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -45,6 +53,9 @@ class PkiCertificateAuthorityFilterSetTest(TestCase):
 
 
 class ACMEAccountFilterSetTest(TestCase):
+    ca1: PkiCertificateAuthority
+    ca2: PkiCertificateAuthority
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.ca1 = manager(PkiCertificateAuthority).create(name="acme1", ca_type=CATypeChoices.ACME)
@@ -66,6 +77,8 @@ class ACMEAccountFilterSetTest(TestCase):
 
 
 class PkiCertificateFilterSetTest(TestCase):
+    ca: PkiCertificateAuthority
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.ca = manager(PkiCertificateAuthority).create(name="int", ca_type=CATypeChoices.INTERNAL)
