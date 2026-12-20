@@ -6,6 +6,8 @@ INTERNAL CA (no ACME-account requirement) and distinct common names (unique per 
 ACME-account rows use distinct emails on one CA (unique per (ca, contact_email)).
 """
 
+from __future__ import annotations
+
 import unittest
 from typing import Any, ClassVar
 
@@ -40,7 +42,7 @@ class PkiCertificateAuthorityAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"contact_email": "ops@example.com"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         PkiCertificateAuthority.objects.bulk_create(
             [
                 PkiCertificateAuthority(name="exist-a", ca_type="internal"),
@@ -61,7 +63,7 @@ class ACMEAccountAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"eab_kid": "kid-rotated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         ca = PkiCertificateAuthority.objects.create(
             name="acme-ca", ca_type="acme", acme_directory_url="https://acme.example/dir"
         )
@@ -86,7 +88,7 @@ class PkiCertificateAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"auto_renew": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         ca = PkiCertificateAuthority.objects.create(name="cert-ca", ca_type=CATypeChoices.INTERNAL)
         PkiCertificate.objects.bulk_create(
             [PkiCertificate(common_name=f"exist{i}.example.com", ca=ca, key_ref=f"pki/certs/{i}") for i in range(3)]

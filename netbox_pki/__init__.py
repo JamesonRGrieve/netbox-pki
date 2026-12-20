@@ -26,6 +26,8 @@ references** (the netbox-services ``credential_ref`` convention) — the key/sec
 OpenBao.
 """
 
+from __future__ import annotations
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.1"
@@ -42,7 +44,7 @@ class NetBoxPKIConfig(PluginConfig):
     max_version = "4.6.99"
     # PkiCertificate.service_instance FKs netbox_services.ServiceInstance and the migration depends on
     # netbox_services.0001_initial, so the dependency is hard and fails fast at startup.
-    required_plugins = ("netbox_services",)
+    required_plugins: tuple[str, ...] = ("netbox_services",)
 
 
 config = NetBoxPKIConfig

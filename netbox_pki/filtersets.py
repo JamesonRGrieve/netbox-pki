@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import django_filters
 from django.db.models import Q, QuerySet
@@ -11,11 +13,11 @@ from .models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
 
 class PkiCertificateAuthorityFilterSet(NetBoxModelFilterSet):
-    ca_type = django_filters.MultipleChoiceFilter(choices=CATypeChoices)
+    ca_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=CATypeChoices)
 
     class Meta:
         model = PkiCertificateAuthority
-        fields = ("id", "name", "acme_directory_url", "contact_email", "ca_cert_ref", "trust_refid")
+        fields: tuple[str, ...] = ("id", "name", "acme_directory_url", "contact_email", "ca_cert_ref", "trust_refid")
 
     def search(
         self, queryset: QuerySet[PkiCertificateAuthority], name: str, value: str
@@ -26,10 +28,10 @@ class PkiCertificateAuthorityFilterSet(NetBoxModelFilterSet):
 
 
 class ACMEAccountFilterSet(NetBoxModelFilterSet):
-    ca_id = django_filters.ModelMultipleChoiceFilter(
+    ca_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="ca", queryset=PkiCertificateAuthority.objects.all(), label="CA (ID)"
     )
-    ca = django_filters.ModelMultipleChoiceFilter(
+    ca: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="ca__name",
         to_field_name="name",
         queryset=PkiCertificateAuthority.objects.all(),
@@ -38,7 +40,7 @@ class ACMEAccountFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ACMEAccount
-        fields = ("id", "contact_email", "account_key_ref", "eab_kid", "directory_url")
+        fields: tuple[str, ...] = ("id", "contact_email", "account_key_ref", "eab_kid", "directory_url")
 
     def search(self, queryset: QuerySet[ACMEAccount], name: str, value: str) -> QuerySet[ACMEAccount]:
         return queryset.filter(
@@ -47,26 +49,30 @@ class ACMEAccountFilterSet(NetBoxModelFilterSet):
 
 
 class PkiCertificateFilterSet(NetBoxModelFilterSet):
-    ca_id = django_filters.ModelMultipleChoiceFilter(
+    ca_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="ca", queryset=PkiCertificateAuthority.objects.all(), label="CA (ID)"
     )
-    ca = django_filters.ModelMultipleChoiceFilter(
+    ca: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="ca__name",
         to_field_name="name",
         queryset=PkiCertificateAuthority.objects.all(),
         label="CA (name)",
     )
-    acme_account_id = django_filters.ModelMultipleChoiceFilter(
+    acme_account_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="acme_account", queryset=ACMEAccount.objects.all(), label="ACME account (ID)"
     )
-    key_algorithm = django_filters.MultipleChoiceFilter(choices=KeyAlgorithmChoices)
-    challenge_type = django_filters.MultipleChoiceFilter(choices=ChallengeTypeChoices)
-    dns_provider = django_filters.MultipleChoiceFilter(choices=DnsProviderChoices)
-    status = django_filters.MultipleChoiceFilter(choices=CertStatusChoices)
+    key_algorithm: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=KeyAlgorithmChoices
+    )
+    challenge_type: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=ChallengeTypeChoices
+    )
+    dns_provider: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=DnsProviderChoices)
+    status: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=CertStatusChoices)
 
     class Meta:
         model = PkiCertificate
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "common_name",
             "auto_renew",

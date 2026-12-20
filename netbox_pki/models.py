@@ -17,8 +17,10 @@ CharFields (``ca_cert_ref``, ``account_key_ref``, ``eab_hmac_ref``, ``key_ref``,
 OpenBao path references (the netbox-services convention); the key/secret value stays in OpenBao.
 """
 
-from datetime import timedelta
-from typing import ClassVar
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from typing import Any, ClassVar
 
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
@@ -36,16 +38,16 @@ class PkiCertificateAuthority(NetBoxModel):
     ``acme_directory_url`` names the directory endpoint (Let's Encrypt / ZeroSSL / an internal
     step-ca). ``ca_cert_ref`` is an OpenBao path to the CA chain — never the key material."""
 
-    name = models.CharField(max_length=100, unique=True)
-    ca_type = models.CharField(max_length=16, choices=CATypeChoices)
-    acme_directory_url = models.URLField(
+    name: models.CharField[str] = models.CharField(max_length=100, unique=True)
+    ca_type: models.CharField[str] = models.CharField(max_length=16, choices=CATypeChoices)
+    acme_directory_url: models.URLField[str] = models.URLField(
         blank=True, help_text="ACME directory endpoint (ca_type=acme) — LE/ZeroSSL/step-ca."
     )
-    contact_email = models.EmailField(blank=True)
-    ca_cert_ref = models.CharField(
+    contact_email: models.EmailField[str] = models.EmailField(blank=True)
+    ca_cert_ref: models.CharField[str] = models.CharField(
         max_length=255, blank=True, help_text="OpenBao path to the CA chain — NEVER the key."
     )
-    trust_refid = models.CharField(
+    trust_refid: models.CharField[str] = models.CharField(
         max_length=13,
         blank=True,
         default="",
@@ -58,7 +60,7 @@ class PkiCertificateAuthority(NetBoxModel):
         ordering: ClassVar[list[str]] = ["name"]
         verbose_name = "Certificate Authority"
         verbose_name_plural = "Certificate Authorities"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["trust_refid"],
                 condition=~models.Q(trust_refid=""),
@@ -82,20 +84,22 @@ class ACMEAccount(NetBoxModel):
     ``eab_hmac_ref`` carry External Account Binding for CAs that require it (e.g. ZeroSSL, an
     internal step-ca)."""
 
-    ca = models.ForeignKey(PkiCertificateAuthority, on_delete=models.CASCADE, related_name="acme_accounts")
-    contact_email = models.EmailField()
-    account_key_ref = models.CharField(
+    ca: models.ForeignKey[PkiCertificateAuthority] = models.ForeignKey(
+        PkiCertificateAuthority, on_delete=models.CASCADE, related_name="acme_accounts"
+    )
+    contact_email: models.EmailField[str] = models.EmailField()
+    account_key_ref: models.CharField[str] = models.CharField(
         max_length=255, help_text="OpenBao path to the ACME account key — NEVER the key."
     )
-    eab_kid = models.CharField(
+    eab_kid: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text="External Account Binding key id (if the CA requires).",
     )
-    eab_hmac_ref = models.CharField(
+    eab_hmac_ref: models.CharField[str] = models.CharField(
         max_length=255, blank=True, help_text="OpenBao path to the EAB HMAC key — NEVER the secret."
     )
-    directory_url = models.URLField(
+    directory_url: models.URLField[str] = models.URLField(
         blank=True, help_text="Directory endpoint override (blank = the CA's acme_directory_url)."
     )
 
@@ -104,7 +108,7 @@ class ACMEAccount(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["ca", "contact_email"]
         verbose_name = "ACME Account"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["ca", "contact_email"],
                 name="netbox_pki_acmeaccount_unique_ca_contact_email",
@@ -126,34 +130,48 @@ class PkiCertificate(NetBoxModel):
     ``renew_before_days`` drive the renewal loop. ``key_ref`` / ``cert_ref`` are OpenBao paths to the
     private key and the issued cert/fullchain — never the material itself."""
 
-    common_name = models.CharField(max_length=255)
-    sans = ArrayField(
+    common_name: models.CharField[str] = models.CharField(max_length=255)
+    sans: ArrayField[list[str]] = ArrayField(
         models.CharField(max_length=255),
         default=list,
         blank=True,
         help_text="Subject alternative names.",
     )
-    ca = models.ForeignKey(PkiCertificateAuthority, on_delete=models.PROTECT, related_name="certificates")
-    acme_account = models.ForeignKey(
+    ca: models.ForeignKey[PkiCertificateAuthority] = models.ForeignKey(
+        PkiCertificateAuthority, on_delete=models.PROTECT, related_name="certificates"
+    )
+    acme_account: models.ForeignKey[ACMEAccount | None] = models.ForeignKey(
         ACMEAccount, on_delete=models.SET_NULL, null=True, blank=True, related_name="certificates"
     )
-    key_algorithm = models.CharField(max_length=16, choices=KeyAlgorithmChoices, default=KeyAlgorithmChoices.ECDSA_P256)
-    challenge_type = models.CharField(max_length=16, choices=ChallengeTypeChoices, default=ChallengeTypeChoices.HTTP01)
-    dns_provider = models.CharField(
+    key_algorithm: models.CharField[str] = models.CharField(
+        max_length=16, choices=KeyAlgorithmChoices, default=KeyAlgorithmChoices.ECDSA_P256
+    )
+    challenge_type: models.CharField[str] = models.CharField(
+        max_length=16, choices=ChallengeTypeChoices, default=ChallengeTypeChoices.HTTP01
+    )
+    dns_provider: models.CharField[str] = models.CharField(
         max_length=32,
         choices=DnsProviderChoices,
         blank=True,
         default="",
         help_text="The DNS service answering the DNS-01 challenge. Required for, and only for, DNS-01.",
     )
-    status = models.CharField(max_length=16, choices=CertStatusChoices, default=CertStatusChoices.PENDING)
-    not_before = models.DateTimeField(null=True, blank=True)
-    not_after = models.DateTimeField(null=True, blank=True)
-    auto_renew = models.BooleanField(default=True)
-    renew_before_days = models.PositiveIntegerField(default=30, help_text="Renew this many days before not_after.")
-    key_ref = models.CharField(max_length=255, help_text="OpenBao path to the private key — NEVER the key.")
-    cert_ref = models.CharField(max_length=255, blank=True, help_text="OpenBao path to the issued cert/fullchain.")
-    service_instance = models.ForeignKey(
+    status: models.CharField[str] = models.CharField(
+        max_length=16, choices=CertStatusChoices, default=CertStatusChoices.PENDING
+    )
+    not_before: models.DateTimeField[datetime | None] = models.DateTimeField(null=True, blank=True)
+    not_after: models.DateTimeField[datetime | None] = models.DateTimeField(null=True, blank=True)
+    auto_renew: models.BooleanField[bool] = models.BooleanField(default=True)
+    renew_before_days: models.PositiveIntegerField[int] = models.PositiveIntegerField(
+        default=30, help_text="Renew this many days before not_after."
+    )
+    key_ref: models.CharField[str] = models.CharField(
+        max_length=255, help_text="OpenBao path to the private key — NEVER the key."
+    )
+    cert_ref: models.CharField[str] = models.CharField(
+        max_length=255, blank=True, help_text="OpenBao path to the issued cert/fullchain."
+    )
+    service_instance: models.ForeignKey[Any | None] = models.ForeignKey(
         "netbox_services.ServiceInstance",
         on_delete=models.SET_NULL,
         null=True,
@@ -168,7 +186,7 @@ class PkiCertificate(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["common_name", "ca"]
         verbose_name = "Certificate"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(
                 fields=["common_name", "ca"],
                 name="netbox_pki_certificate_unique_common_name_ca",
