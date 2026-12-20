@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-# SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Any
+
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_services.api.serializers import ServiceInstanceSerializer
 from rest_framework import serializers
@@ -9,7 +11,9 @@ from ..models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
 
 class PkiCertificateAuthoritySerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pki-api:pkicertificateauthority-detail")
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pki-api:pkicertificateauthority-detail"
+    )
 
     class Meta:
         model = PkiCertificateAuthority
@@ -32,8 +36,8 @@ class PkiCertificateAuthoritySerializer(NetBoxModelSerializer):
 
 
 class ACMEAccountSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pki-api:acmeaccount-detail")
-    ca = PkiCertificateAuthoritySerializer(nested=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pki-api:acmeaccount-detail")
+    ca: PkiCertificateAuthoritySerializer = PkiCertificateAuthoritySerializer(nested=True)
 
     class Meta:
         model = ACMEAccount
@@ -56,15 +60,17 @@ class ACMEAccountSerializer(NetBoxModelSerializer):
 
 
 class PkiCertificateSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pki-api:pkicertificate-detail")
-    ca = PkiCertificateAuthoritySerializer(nested=True)
-    acme_account = ACMEAccountSerializer(nested=True, required=False, allow_null=True)
-    service_instance = ServiceInstanceSerializer(nested=True, required=False, allow_null=True)
-    is_expiring = serializers.BooleanField(read_only=True)
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_pki-api:pkicertificate-detail")
+    ca: PkiCertificateAuthoritySerializer = PkiCertificateAuthoritySerializer(nested=True)
+    acme_account: ACMEAccountSerializer = ACMEAccountSerializer(nested=True, required=False, allow_null=True)
+    service_instance: ServiceInstanceSerializer = ServiceInstanceSerializer(
+        nested=True, required=False, allow_null=True
+    )
+    is_expiring: serializers.Field[Any, Any, Any, Any] = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = PkiCertificate
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",

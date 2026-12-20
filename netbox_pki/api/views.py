@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from netbox.api.viewsets import NetBoxModelViewSet
 
 from .. import filtersets
@@ -9,20 +13,26 @@ from .serializers import (
     PkiCertificateSerializer,
 )
 
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+    from rest_framework.serializers import BaseSerializer
+
 
 class PkiCertificateAuthorityViewSet(NetBoxModelViewSet):
-    queryset = PkiCertificateAuthority.objects.prefetch_related("tags")
-    serializer_class = PkiCertificateAuthoritySerializer
+    queryset: QuerySet[PkiCertificateAuthority] = PkiCertificateAuthority.objects.prefetch_related("tags")
+    serializer_class: type[BaseSerializer] | None = PkiCertificateAuthoritySerializer
     filterset_class = filtersets.PkiCertificateAuthorityFilterSet
 
 
 class ACMEAccountViewSet(NetBoxModelViewSet):
-    queryset = ACMEAccount.objects.prefetch_related("ca", "tags")
-    serializer_class = ACMEAccountSerializer
+    queryset: QuerySet[ACMEAccount] = ACMEAccount.objects.prefetch_related("ca", "tags")
+    serializer_class: type[BaseSerializer] | None = ACMEAccountSerializer
     filterset_class = filtersets.ACMEAccountFilterSet
 
 
 class PkiCertificateViewSet(NetBoxModelViewSet):
-    queryset = PkiCertificate.objects.prefetch_related("ca", "acme_account", "service_instance", "tags")
-    serializer_class = PkiCertificateSerializer
+    queryset: QuerySet[PkiCertificate] = PkiCertificate.objects.prefetch_related(
+        "ca", "acme_account", "service_instance", "tags"
+    )
+    serializer_class: type[BaseSerializer] | None = PkiCertificateSerializer
     filterset_class = filtersets.PkiCertificateFilterSet

@@ -2,6 +2,11 @@
 """Choice sets for the PKI models. Values match the issuance-provider tokens verbatim (CA class,
 certificate lifecycle status, key algorithm, and ACME challenge type)."""
 
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any, ClassVar
+
 from utilities.choices import ChoiceSet
 
 
@@ -15,7 +20,7 @@ class CATypeChoices(ChoiceSet):
     ACME = "acme"
     EXTERNAL = "external"
     SELF_SIGNED = "self_signed"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (INTERNAL, "Internal", "blue"),
         (ACME, "ACME", "green"),
         (EXTERNAL, "External", "orange"),
@@ -31,7 +36,7 @@ class CertStatusChoices(ChoiceSet):
     EXPIRING = "expiring"
     EXPIRED = "expired"
     REVOKED = "revoked"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (PENDING, "Pending", "gray"),
         (ACTIVE, "Active", "green"),
         (EXPIRING, "Expiring", "orange"),
@@ -47,7 +52,7 @@ class KeyAlgorithmChoices(ChoiceSet):
     RSA4096 = "rsa4096"
     ECDSA_P256 = "ecdsa_p256"
     ECDSA_P384 = "ecdsa_p384"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (RSA2048, "RSA 2048", "blue"),
         (RSA4096, "RSA 4096", "indigo"),
         (ECDSA_P256, "ECDSA P-256", "green"),
@@ -61,7 +66,7 @@ class ChallengeTypeChoices(ChoiceSet):
     HTTP01 = "http01"
     DNS01 = "dns01"
     TLSALPN01 = "tlsalpn01"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (HTTP01, "HTTP-01", "blue"),
         (DNS01, "DNS-01", "green"),
         (TLSALPN01, "TLS-ALPN-01", "purple"),
@@ -72,4 +77,4 @@ class DnsProviderChoices(ChoiceSet):
     """The DNS service that answers a certificate's DNS-01 challenge (its credentials stay in OpenBao)."""
 
     CLOUDFLARE = "cloudflare"
-    CHOICES = ((CLOUDFLARE, "Cloudflare", "orange"),)
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((CLOUDFLARE, "Cloudflare", "orange"),)

@@ -46,7 +46,7 @@ def _routes(
     ]
 
 
-urlpatterns = [
+urlpatterns: list[URLPattern] = [
     # URL slugs kept (certificate-authorities / certificates); route names follow the new model
     # names (pkicertificateauthority / pkicertificate) so NetBox's model-derived viewnames resolve.
     *_routes(

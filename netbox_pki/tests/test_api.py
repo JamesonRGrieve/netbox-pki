@@ -9,12 +9,15 @@ ACME-account rows use distinct emails on one CA (unique per (ca, contact_email))
 from __future__ import annotations
 
 import unittest
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from utilities.testing import APIViewTestCases
 
 from netbox_pki.choices import CATypeChoices
 from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
+
+if TYPE_CHECKING:
+    from django.db.models import Model
 
 
 class _CRUD(
@@ -30,14 +33,15 @@ class _CRUD(
     view_namespace = "plugins-api:netbox_pki"
 
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         if cls is _CRUD:
             raise unittest.SkipTest("abstract API test base")
         super().setUpClass()
 
 
 class PkiCertificateAuthorityAPITest(_CRUD):
-    model = PkiCertificateAuthority
+    model: type[Model] = PkiCertificateAuthority
+    create_data: ClassVar[list[dict[str, Any]]]
     brief_fields: ClassVar[Any] = ["ca_type", "display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"contact_email": "ops@example.com"}
 
@@ -58,7 +62,8 @@ class PkiCertificateAuthorityAPITest(_CRUD):
 
 
 class ACMEAccountAPITest(_CRUD):
-    model = ACMEAccount
+    model: type[Model] = ACMEAccount
+    create_data: ClassVar[list[dict[str, Any]]]
     brief_fields: ClassVar[Any] = ["ca", "contact_email", "display", "id", "url"]
     bulk_update_data: ClassVar[Any] = {"eab_kid": "kid-rotated"}
 
@@ -83,7 +88,8 @@ class ACMEAccountAPITest(_CRUD):
 
 
 class PkiCertificateAPITest(_CRUD):
-    model = PkiCertificate
+    model: type[Model] = PkiCertificate
+    create_data: ClassVar[list[dict[str, Any]]]
     brief_fields: ClassVar[Any] = ["ca", "common_name", "display", "id", "status", "url"]
     bulk_update_data: ClassVar[Any] = {"auto_renew": False}
 

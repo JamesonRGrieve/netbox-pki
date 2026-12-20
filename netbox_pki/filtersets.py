@@ -1,6 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-# SPDX-License-Identifier: AGPL-3.0-or-later
 import django_filters
 from django.db.models import Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
