@@ -23,7 +23,7 @@ from netbox_pki.choices import (
 from netbox_pki.models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
 
 
-def make_ca(name="le", ca_type=CATypeChoices.ACME, **kw):
+def make_ca(name: str = "le", ca_type: str = CATypeChoices.ACME, **kw: Any):
     kw.setdefault(
         "acme_directory_url",
         "https://acme.example/directory" if ca_type == CATypeChoices.ACME else "",
@@ -31,11 +31,13 @@ def make_ca(name="le", ca_type=CATypeChoices.ACME, **kw):
     return manager(PkiCertificateAuthority).create(name=name, ca_type=ca_type, **kw)
 
 
-def make_account(ca, email="admin@example.com"):
+def make_account(ca: PkiCertificateAuthority, email: str = "admin@example.com"):
     return manager(ACMEAccount).create(ca=ca, contact_email=email, account_key_ref="pki/acme/key")
 
 
-def make_cert(ca, name="www.example.com", account=None, **kw):
+def make_cert(
+    ca: PkiCertificateAuthority, name: str = "www.example.com", account: ACMEAccount | None = None, **kw: Any
+):
     kw.setdefault("key_ref", "pki/certs/www/key")
     return manager(PkiCertificate).create(common_name=name, ca=ca, acme_account=account, **kw)
 

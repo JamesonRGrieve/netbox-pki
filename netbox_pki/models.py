@@ -72,7 +72,7 @@ class PkiCertificateAuthority(NetBoxModel):
     def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pki:pkicertificateauthority", args=[self.pk])
 
-    def get_ca_type_color(self):
+    def get_ca_type_color(self) -> str | None:
         return CATypeChoices.colors.get(self.ca_type)
 
 
@@ -176,13 +176,13 @@ class PkiCertificate(NetBoxModel):
     def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_pki:pkicertificate", args=[self.pk])
 
-    def get_status_color(self):
+    def get_status_color(self) -> str | None:
         return CertStatusChoices.colors.get(self.status)
 
-    def get_key_algorithm_color(self):
+    def get_key_algorithm_color(self) -> str | None:
         return KeyAlgorithmChoices.colors.get(self.key_algorithm)
 
-    def get_challenge_type_color(self):
+    def get_challenge_type_color(self) -> str | None:
         return ChallengeTypeChoices.colors.get(self.challenge_type)
 
     @property
