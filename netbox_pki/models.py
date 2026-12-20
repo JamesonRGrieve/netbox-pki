@@ -99,6 +99,8 @@ class ACMEAccount(NetBoxModel):
         blank=True, help_text="Directory endpoint override (blank = the CA's acme_directory_url)."
     )
 
+    ca_id: int
+
     class Meta:
         ordering: ClassVar[list[str]] = ["ca", "contact_email"]
         verbose_name = "ACME Account"
@@ -160,6 +162,9 @@ class PkiCertificate(NetBoxModel):
         help_text="The netbox-services instance that terminates TLS with this cert (composition link).",
     )
 
+    ca_id: int
+    acme_account_id: int | None
+
     class Meta:
         ordering: ClassVar[list[str]] = ["common_name", "ca"]
         verbose_name = "Certificate"
@@ -198,7 +203,8 @@ class PkiCertificate(NetBoxModel):
 
     def clean(self) -> None:
         super().clean()
-        if self.acme_account_id and self.acme_account.ca_id != self.ca_id:
+        account = self.acme_account
+        if account is not None and account.ca_id != self.ca_id:
             raise ValidationError("The ACME account must belong to the issuing CA.")
         if self.ca_id and self.ca.ca_type == CATypeChoices.ACME and not self.acme_account_id:
             raise ValidationError("An ACME-issued certificate requires an ACME account.")
