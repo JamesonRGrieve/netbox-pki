@@ -25,7 +25,7 @@ depends on `netbox_services.0001_initial`. This plugin references, it does not r
 
 ## Relationship to netbox_ssl
 
-A separate `netbox_ssl` plugin (a passive certificate *store*) exists on the lab NetBox.
+A separate `netbox_ssl` plugin is a passive certificate *store*.
 `netbox-pki` is the in-house **ACME/CA-issuance** source of truth and is deliberately standalone: it
 neither depends on nor duplicates `netbox_ssl`. A future integration may reconcile the two — see
 DESIGN.md. The model classes are **`Pki`-prefixed** (`PkiCertificateAuthority` / `PkiCertificate`)
