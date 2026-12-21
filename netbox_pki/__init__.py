@@ -46,5 +46,11 @@ class NetBoxPKIConfig(PluginConfig):
     # netbox_services.0001_initial, so the dependency is hard and fails fast at startup.
     required_plugins: tuple[str, ...] = ("netbox_services",)
 
+    def ready(self) -> None:
+        super().ready()
+        from . import jobs  # registers the daily certificate notice
+
+        jobs.register_event_types()
+
 
 config = NetBoxPKIConfig

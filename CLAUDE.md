@@ -73,6 +73,8 @@ holds the structure; OpenBao holds the secret.
 | `filtersets.py` | `NetBoxModelFilterSet` per model (explicit `<fk>_id` + `search()`) |
 | `tables.py`, `forms.py`, `navigation.py`, `views.py`, `urls.py` | UI (generic NetBox views; `_routes()` helper; PluginMenu groups Certificate Authorities / ACME Accounts / Certificates) |
 | `graphql/__init__.py` | placeholder (auto GraphQL via `NetBoxModel`) |
+| `search.py` | global search indexes (card 593 batch 1) |
+| `jobs.py` | daily system job `CertificateNoticeJob` (card 593 batch 1): a certificate with `not_after`, revoked aside, is notified once per stage through `netbox_services.notices`: renewal due (`renew_before_days` before), 7 days left, expired. A renewed certificate's later `not_after` ends the notices. Event types registered in `ready()` |
 
 ### Model — authorities + accounts + certificates
 Model classes are **`Pki`-prefixed** so their inherited `tags` reverse accessors don't clash with
