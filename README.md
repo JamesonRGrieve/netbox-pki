@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # netbox-pki
 
-A NetBox 4.6 plugin: the **native source of truth for PKI** — the certificate authorities the estate
+A NetBox 4.6 and 4.7 plugin: the **native source of truth for PKI** — the certificate authorities the estate
 trusts or issues from, the ACME accounts registered against them, and the issued certificates (their
 subject, SANs, key algorithm, validity window, renewal policy, and status).
 
