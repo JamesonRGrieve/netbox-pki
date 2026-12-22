@@ -41,7 +41,7 @@ class NetBoxPKIConfig(PluginConfig):
     author = "Jameson"
     base_url = "pki"
     min_version = "4.6.0"
-    max_version = "4.6.99"
+    max_version = "4.7.99"
     # PkiCertificate.service_instance FKs netbox_services.ServiceInstance and the migration depends on
     # netbox_services.0001_initial, so the dependency is hard and fails fast at startup.
     required_plugins: tuple[str, ...] = ("netbox_services",)
