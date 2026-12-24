@@ -28,6 +28,7 @@ OpenBao.
 
 from __future__ import annotations
 
+from django.utils.translation import gettext_lazy as _
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.1"
@@ -45,6 +46,10 @@ class NetBoxPKIConfig(PluginConfig):
     # PkiCertificate.service_instance FKs netbox_services.ServiceInstance and the migration depends on
     # netbox_services.0001_initial, so the dependency is hard and fails fast at startup.
     required_plugins: tuple[str, ...] = ("netbox_services",)
+    # Counted on netbox-services' "Waiting for me" dashboard tile (G5).
+    waiting: tuple[tuple[str, str, dict[str, str]], ...] = (
+        (_("Certificates due for renewal"), "netbox_pki.pkicertificate", {"renewal_due": "true"}),
+    )
 
     def ready(self) -> None:
         super().ready()

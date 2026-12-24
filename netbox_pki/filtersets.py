@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
+from datetime import timedelta
+
 import django_filters
-from django.db.models import Q, QuerySet
+from django.db.models import DateTimeField, ExpressionWrapper, F, Q, QuerySet
+from django.utils import timezone
 from netbox.filtersets import NetBoxModelFilterSet
 
 from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, DnsProviderChoices, KeyAlgorithmChoices
@@ -69,6 +72,9 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
     )
     dns_provider: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=DnsProviderChoices)
     status: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=CertStatusChoices)
+    renewal_due: django_filters.BooleanFilter = django_filters.BooleanFilter(
+        method="filter_renewal_due", label="Renewal due"
+    )
 
     class Meta:
         model = PkiCertificate
@@ -86,3 +92,15 @@ class PkiCertificateFilterSet(NetBoxModelFilterSet):
         return queryset.filter(
             Q(common_name__icontains=value) | Q(sans__icontains=value) | Q(ca__name__icontains=value)
         )
+
+    def filter_renewal_due(
+        self, queryset: QuerySet[PkiCertificate], name: str, value: bool
+    ) -> QuerySet[PkiCertificate]:
+        """Yes: certificates the daily notice warns about (inside their renewal window or expired, revoked ones
+        aside). No: the rest."""
+        renew_from = ExpressionWrapper(
+            F("not_after") - F("renew_before_days") * timedelta(days=1), output_field=DateTimeField()
+        )
+        due = queryset.exclude(status=CertStatusChoices.REVOKED).alias(renew_from=renew_from)
+        due = due.filter(not_after__isnull=False, renew_from__lte=timezone.now())
+        return due if value else queryset.exclude(pk__in=due.values("pk"))
