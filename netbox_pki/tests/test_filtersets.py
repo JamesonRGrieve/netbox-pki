@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from django.test import TestCase
+from django.utils import timezone
 from netbox_services.orm import all_of, manager
 
 from netbox_pki.choices import (
@@ -136,3 +138,18 @@ class PkiCertificateFilterSetTest(TestCase):
 
     def test_search_san(self) -> None:
         self.assertEqual(PkiCertificateFilterSet({"q": "www.beta"}, all_of(PkiCertificate)).qs.count(), 1)
+
+    def test_renewal_due(self) -> None:
+        """Inside the renewal window or expired, revoked aside: what the daily notice and the dashboard tile count."""
+        now = timezone.now()
+        certs = manager(PkiCertificate)
+        certs.filter(common_name="alpha.example.com").update(not_after=now + timedelta(days=10), renew_before_days=30)
+        certs.filter(common_name="beta.example.com").update(not_after=now - timedelta(days=1))
+        certs.filter(common_name="gamma.example.com").update(not_after=now + timedelta(days=60), renew_before_days=30)
+        due = PkiCertificateFilterSet({"renewal_due": True}, all_of(PkiCertificate)).qs
+        self.assertEqual(sorted(c.common_name for c in due), ["alpha.example.com", "beta.example.com"])
+        not_due = PkiCertificateFilterSet({"renewal_due": False}, all_of(PkiCertificate)).qs
+        self.assertEqual([c.common_name for c in not_due], ["gamma.example.com"])
+        certs.filter(common_name="alpha.example.com").update(status=CertStatusChoices.REVOKED)
+        due = PkiCertificateFilterSet({"renewal_due": True}, all_of(PkiCertificate)).qs
+        self.assertEqual([c.common_name for c in due], ["beta.example.com"])
