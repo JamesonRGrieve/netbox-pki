@@ -47,7 +47,7 @@ class NetBoxPKIConfig(PluginConfig):
     # netbox_services.0001_initial, so the dependency is hard and fails fast at startup.
     required_plugins: tuple[str, ...] = ("netbox_services",)
     # Counted on netbox-services' "Waiting for me" dashboard tile (G5).
-    waiting: tuple[tuple[str, str, dict[str, str]], ...] = (
+    waiting: tuple[tuple[object, str, dict[str, str]], ...] = (
         (_("Certificates due for renewal"), "netbox_pki.pkicertificate", {"renewal_due": "true"}),
     )
 
