@@ -98,7 +98,8 @@ the co-installed `netbox_ssl` plugin's own `Certificate` / `CertificateAuthority
   client that obtains the certificate; `recipient`: it is sent the issued certificate), and for an issuer only
   `fully_managed` (the pipeline sets the certificate up end to end), `dns_provider` (blank: the reader decides) and
   `acme_email` (the address the issuer's ACME account gets, as written). Unique `(certificate, object, role)`.
-  `clean()` refuses any other object type, a missing object and issuer fields on a recipient (all form-level). API
+  `clean()` refuses no target or any other object type, and issuer fields on a recipient (both form-level); a
+  missing or half-set target is NetBoxModel.clean()'s own field error. API
   `certificate-assignments/`; filters `certificate_id`, `device_id`, `virtual_machine_id`, `assigned_object_type`,
   `assigned_object_id`, `role`, `fully_managed`, `dns_provider`, `acme_email`, `q`. The routers' ACME reader
   (tofu-providers `net/routers`) reads the issuer rows on a device.
