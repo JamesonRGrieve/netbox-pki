@@ -1,6 +1,6 @@
 {
   "acmeaccount:api_list_objects": 13,
   "pkicertificate:api_list_objects": 13,
-  "pkicertificateassignment:api_list_objects": 14,
+  "pkicertificateassignment:api_list_objects": 16,
   "pkicertificateauthority:api_list_objects": 12
 }
