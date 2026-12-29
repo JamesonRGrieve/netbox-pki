@@ -56,6 +56,16 @@ class Migration(migrations.Migration):
         ),
         migrations.AlterField(
             model_name="pkicertificate",
+            name="key_algorithm",
+            field=models.CharField(
+                blank=True,
+                default="ecdsa_p256",
+                help_text="Blank: the issuing device's ACME client chooses the key.",
+                max_length=16,
+            ),
+        ),
+        migrations.AlterField(
+            model_name="pkicertificate",
             name="dns_provider",
             field=models.CharField(
                 blank=True,

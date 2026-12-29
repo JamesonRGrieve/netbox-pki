@@ -144,6 +144,8 @@ class PkiCertificateModelTest(TestCase):
         cert: Any = PkiCertificate(common_name="dns.example.com", ca=ca, challenge_type=ChallengeTypeChoices.DNS01)
         cert.full_clean()
         self.assertEqual((cert.dns_provider, cert.key_ref), ("", ""))
+        cert.key_algorithm = ""
+        cert.full_clean()
         cert.dns_provider = DnsProviderChoices.CLOUDFLARE
         cert.full_clean()
         self.assertEqual(cert.get_dns_provider_display(), "Cloudflare")
