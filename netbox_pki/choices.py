@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, ClassVar
 
+from django.utils.translation import gettext_lazy as _
 from utilities.choices import ChoiceSet
 
 
@@ -78,3 +79,14 @@ class DnsProviderChoices(ChoiceSet):
 
     CLOUDFLARE = "cloudflare"
     CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((CLOUDFLARE, "Cloudflare", "orange"),)
+
+
+class AssignmentRoleChoices(ChoiceSet):
+    """What a device or virtual machine does with a certificate assigned to it."""
+
+    ISSUER = "issuer"
+    RECIPIENT = "recipient"
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (ISSUER, _("Issuer"), "green"),
+        (RECIPIENT, _("Recipient"), "blue"),
+    )

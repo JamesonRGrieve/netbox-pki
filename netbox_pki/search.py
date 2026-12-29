@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from netbox.search import SearchIndex
 
-from .models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
+from .models import ACMEAccount, PkiCertificate, PkiCertificateAssignment, PkiCertificateAuthority
 
 
 class ACMEAccountIndex(SearchIndex):
@@ -20,6 +20,12 @@ class PkiCertificateIndex(SearchIndex):
     display_attrs: tuple[str, ...] = ()
 
 
+class PkiCertificateAssignmentIndex(SearchIndex):
+    model = PkiCertificateAssignment
+    fields: tuple[tuple[str, int], ...] = (("acme_email", 150),)
+    display_attrs: tuple[str, ...] = ()
+
+
 class PkiCertificateAuthorityIndex(SearchIndex):
     model = PkiCertificateAuthority
     fields: tuple[tuple[str, int], ...] = (("name", 100),)
@@ -29,5 +35,6 @@ class PkiCertificateAuthorityIndex(SearchIndex):
 indexes: tuple[type[SearchIndex], ...] = (
     ACMEAccountIndex,
     PkiCertificateIndex,
+    PkiCertificateAssignmentIndex,
     PkiCertificateAuthorityIndex,
 )

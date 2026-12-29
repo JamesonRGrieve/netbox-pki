@@ -16,10 +16,10 @@ verification owed.
 so `required_plugins = ["netbox_services"]` and the migration depends on
 `netbox_services.0001_initial`.
 
-**Coexistence with `netbox_ssl`:** a separate `netbox_ssl` plugin (a passive cert *store*) exists on
-the lab NetBox. This plugin is the in-house **ACME/CA-issuance** SoT and stays **standalone** — it
-neither depends on nor duplicates `netbox_ssl`. A future integration may reconcile them (DESIGN.md),
-but only as an optional bridge, never a hard coupling.
+**`netbox_ssl` retires into this plugin (ruling N2, card 593):** its certificates and their assignments move
+here (`PkiCertificateAssignment`), the routers' ACME reader in tofu-providers moves to them, and `netbox_ssl` is
+uninstalled after a house plan and an Hub plan both show no change. Until then both are installed; this plugin
+never imports or depends on `netbox_ssl`.
 
 **Secret policy (load-bearing):** private key material, ACME account keys, and EAB secrets are
 **never** fields here. Every `*_ref` field (`ca_cert_ref`, `account_key_ref`, `eab_hmac_ref`,
@@ -42,7 +42,7 @@ holds the structure; OpenBao holds the secret.
 - Make assumptions, or answer with "is likely", "probably", or "might be".
 - Store a private key, ACME account key, or any secret **value** in a model field. Only OpenBao path
   references.
-- Depend on or duplicate `netbox_ssl` — keep this plugin standalone.
+- Import or depend on `netbox_ssl` (its data is copied in by a one-off script, card 593 N2).
 - Duplicate `netbox_services` deployment metadata — FK / reference `ServiceInstance`.
 - Use frame-local or thread-local state instead of passing data via parameters.
 - Skip a failing test; keep a broken path as a fallback; or re-implement a function in a second
@@ -66,8 +66,8 @@ holds the structure; OpenBao holds the secret.
 | File | Responsibility |
 |------|----------------|
 | `__init__.py` | `PluginConfig` — name `netbox_pki`, `base_url='pki'`, min/max 4.6, `required_plugins=["netbox_services"]` |
-| `choices.py` | `ChoiceSet`s: `CATypeChoices`, `CertStatusChoices`, `KeyAlgorithmChoices`, `ChallengeTypeChoices`, `DnsProviderChoices` |
-| `models.py` | the 3 models below (with `clean()` ACME-account rules) |
+| `choices.py` | `ChoiceSet`s: `CATypeChoices`, `CertStatusChoices`, `KeyAlgorithmChoices`, `ChallengeTypeChoices`, `DnsProviderChoices`, `AssignmentRoleChoices` (issuer, recipient) |
+| `models.py` | the 4 models below (with `clean()` ACME-account and assignment rules) |
 | `migrations/0001_initial.py` | hand-authored (NetBox disables makemigrations in prod); verify with `makemigrations --check --dry-run`; deps: dcim and extras by `__first__` (NetBox squashes core initials; `test_migrations` holds it), `netbox_services.0001_initial` |
 | `api/serializers.py`, `api/views.py`, `api/urls.py` | REST (`NetBoxModelViewSet`, `NetBoxRouter`) — the contract the provider + seeder read; nests netbox_services serializer; exposes `is_expiring` read-only |
 | `filtersets.py` | `NetBoxModelFilterSet` per model (explicit `<fk>_id` + `search()`) |
@@ -87,16 +87,28 @@ the co-installed `netbox_ssl` plugin's own `Certificate` / `CertificateAuthority
 - **PkiCertificate** (UI "Certificate"; FK CA `PROTECT`; FK ACMEAccount; FK `netbox_services.ServiceInstance`):
   `common_name`·`sans`(ArrayField)·`key_algorithm`·`challenge_type`·`status`·`not_before`/
   `not_after`·`auto_renew`·`renew_before_days`·`key_ref`(OpenBao path)·`cert_ref`(OpenBao path)·
-  `dns_provider`(`DnsProviderChoices`: cloudflare; required for and only for DNS-01, migration 0003, typed home of
-  the netbox_ssl custom field `dns_provider`);
+  `dns_provider`(`DnsProviderChoices`: cloudflare; only for DNS-01, migration 0003, typed home of
+  the netbox_ssl custom field `dns_provider`; blank since 0004: chosen outside NetBox);
+  `key_ref` may be blank since 0004 (the key never leaves the device that issues the certificate), and so may an
+  ACMEAccount's `contact_email` and `account_key_ref` (an account a device registered itself, without a contact);
   unique `(common_name, ca)`; `clean()` gates ACME CAs to require a same-CA account; **`is_expiring`
   is a computed property, NOT a stored column**.
+- **PkiCertificateAssignment** (UI "Certificate Assignment", N2, migration 0004; FK certificate `CASCADE`; generic
+  `assigned_object` = a `dcim.Device` or `virtualization.VirtualMachine`): `role` (`issuer`: the device runs the ACME
+  client that obtains the certificate; `recipient`: it is sent the issued certificate), and for an issuer only
+  `fully_managed` (the pipeline sets the certificate up end to end), `dns_provider` (blank: the reader decides) and
+  `acme_email` (the address the issuer's ACME account gets, as written). Unique `(certificate, object, role)`.
+  `clean()` refuses any other object type, a missing object and issuer fields on a recipient (all form-level). API
+  `certificate-assignments/`; filters `certificate_id`, `device_id`, `virtual_machine_id`, `assigned_object_type`,
+  `assigned_object_id`, `role`, `fully_managed`, `dns_provider`, `acme_email`, `q`. The routers' ACME reader
+  (tofu-providers `net/routers`) reads the issuer rows on a device.
 
 ---
 
 ## Testing (NO MOCKS — real DB, NetBox test framework)
 
-- Tests live in `netbox_pki/tests/` (`test_models.py`, `test_api.py`, `test_filtersets.py`).
+- Tests live in `netbox_pki/tests/` (`test_models.py`, `test_api.py`, `test_filtersets.py`; the assignment model's own in
+  `test_assignments.py`).
 - `test_models` covers `clean()` (ACME-account requirement + same-CA), every uniqueness constraint,
   the `is_expiring` property (flagged, within-window, unknown-not_after), `ca` PROTECT, and
   `acme_account` SET_NULL; `test_api` runs the CRUD mixins per model; `test_filtersets` covers FK-id

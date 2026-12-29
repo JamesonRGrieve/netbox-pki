@@ -5,9 +5,10 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import django_tables2 as tables
+from django.utils.translation import gettext_lazy as _
 from netbox.tables import NetBoxTable, columns
 
-from .models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
+from .models import ACMEAccount, PkiCertificate, PkiCertificateAssignment, PkiCertificateAuthority
 
 if TYPE_CHECKING:
     from django.db.models import Model
@@ -96,3 +97,29 @@ class PkiCertificateTable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = ("common_name", "ca", "status", "not_after", "auto_renew", "is_expiring")
+
+
+class PkiCertificateAssignmentTable(NetBoxTable):
+    certificate: tables.Column = tables.Column(linkify=True, verbose_name=_("Certificate"))
+    assigned_object: tables.Column = tables.Column(linkify=True, orderable=False, verbose_name=_("Object"))
+    role: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn(verbose_name=_("Role"))
+    fully_managed: columns.BooleanColumn = columns.BooleanColumn(verbose_name=_("Fully managed"))
+    dns_provider: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn(verbose_name=_("DNS provider"))
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_pki:pkicertificateassignment_list")
+
+    class Meta(NetBoxTable.Meta):
+        model: type[Model] = PkiCertificateAssignment
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "certificate",
+            "assigned_object",
+            "role",
+            "fully_managed",
+            "dns_provider",
+            "acme_email",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = ("id", "certificate", "assigned_object", "role", "fully_managed")

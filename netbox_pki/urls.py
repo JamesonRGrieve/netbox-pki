@@ -80,5 +80,15 @@ urlpatterns: list[URLPattern] = [
         views.PkiCertificateDeleteView,
         views.PkiCertificateBulkDeleteView,
     ),
+    *_routes(
+        "certificate-assignments",
+        "pkicertificateassignment",
+        models.PkiCertificateAssignment,
+        views.PkiCertificateAssignmentListView,
+        views.PkiCertificateAssignmentEditView,
+        views.PkiCertificateAssignmentView,
+        views.PkiCertificateAssignmentDeleteView,
+        views.PkiCertificateAssignmentBulkDeleteView,
+    ),
 ]
 urlpatterns += bulk_for_lists(urlpatterns)

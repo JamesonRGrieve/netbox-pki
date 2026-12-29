@@ -6,9 +6,10 @@ from typing import TYPE_CHECKING
 from netbox.api.viewsets import NetBoxModelViewSet
 
 from .. import filtersets
-from ..models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
+from ..models import ACMEAccount, PkiCertificate, PkiCertificateAssignment, PkiCertificateAuthority
 from .serializers import (
     ACMEAccountSerializer,
+    PkiCertificateAssignmentSerializer,
     PkiCertificateAuthoritySerializer,
     PkiCertificateSerializer,
 )
@@ -36,3 +37,11 @@ class PkiCertificateViewSet(NetBoxModelViewSet):
     )
     serializer_class: type[BaseSerializer] | None = PkiCertificateSerializer
     filterset_class = filtersets.PkiCertificateFilterSet
+
+
+class PkiCertificateAssignmentViewSet(NetBoxModelViewSet):
+    queryset: QuerySet[PkiCertificateAssignment] = PkiCertificateAssignment.objects.prefetch_related(
+        "certificate", "assigned_object_type", "tags"
+    )
+    serializer_class: type[BaseSerializer] | None = PkiCertificateAssignmentSerializer
+    filterset_class = filtersets.PkiCertificateAssignmentFilterSet
