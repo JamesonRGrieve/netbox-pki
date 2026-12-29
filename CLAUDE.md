@@ -89,8 +89,8 @@ the co-installed `netbox_ssl` plugin's own `Certificate` / `CertificateAuthority
   `not_after`·`auto_renew`·`renew_before_days`·`key_ref`(OpenBao path)·`cert_ref`(OpenBao path)·
   `dns_provider`(`DnsProviderChoices`: cloudflare; only for DNS-01, migration 0003, typed home of
   the netbox_ssl custom field `dns_provider`; blank since 0004: chosen outside NetBox);
-  `key_ref` may be blank since 0004 (the key never leaves the device that issues the certificate), and so may an
-  ACMEAccount's `contact_email` and `account_key_ref` (an account a device registered itself, without a contact);
+  since 0004 `key_ref` may be blank (the key never leaves the device that issues the certificate), and so may
+  `key_algorithm` (that device's ACME client chooses the key) and an ACMEAccount's `contact_email` and `account_key_ref` (an account a device registered itself, without a contact);
   unique `(common_name, ca)`; `clean()` gates ACME CAs to require a same-CA account; **`is_expiring`
   is a computed property, NOT a stored column**.
 - **PkiCertificateAssignment** (UI "Certificate Assignment", N2, migration 0004; FK certificate `CASCADE`; generic

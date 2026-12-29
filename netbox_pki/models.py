@@ -159,7 +159,11 @@ class PkiCertificate(NetBoxModel):
         ACMEAccount, on_delete=models.SET_NULL, null=True, blank=True, related_name="certificates"
     )
     key_algorithm: models.CharField[str] = models.CharField(
-        max_length=16, choices=KeyAlgorithmChoices, default=KeyAlgorithmChoices.ECDSA_P256
+        max_length=16,
+        choices=KeyAlgorithmChoices,
+        default=KeyAlgorithmChoices.ECDSA_P256,
+        blank=True,
+        help_text="Blank: the issuing device's ACME client chooses the key.",
     )
     challenge_type: models.CharField[str] = models.CharField(
         max_length=16, choices=ChallengeTypeChoices, default=ChallengeTypeChoices.HTTP01
