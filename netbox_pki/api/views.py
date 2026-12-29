@@ -41,7 +41,7 @@ class PkiCertificateViewSet(NetBoxModelViewSet):
 
 class PkiCertificateAssignmentViewSet(NetBoxModelViewSet):
     queryset: QuerySet[PkiCertificateAssignment] = PkiCertificateAssignment.objects.prefetch_related(
-        "certificate", "assigned_object_type", "tags"
+        "certificate", "assigned_object_type", "assigned_object", "tags"
     )
     serializer_class: type[BaseSerializer] | None = PkiCertificateAssignmentSerializer
     filterset_class = filtersets.PkiCertificateAssignmentFilterSet
