@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
+from typing import Any
+
+from dcim.models import Device
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from utilities.forms.fields import (
     DynamicModelChoiceField,
@@ -9,9 +13,17 @@ from utilities.forms.fields import (
     TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
+from virtualization.models import VirtualMachine
 
-from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, DnsProviderChoices, KeyAlgorithmChoices
-from .models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
+from .choices import (
+    AssignmentRoleChoices,
+    CATypeChoices,
+    CertStatusChoices,
+    ChallengeTypeChoices,
+    DnsProviderChoices,
+    KeyAlgorithmChoices,
+)
+from .models import ACMEAccount, PkiCertificate, PkiCertificateAssignment, PkiCertificateAuthority
 
 
 class PkiCertificateAuthorityForm(NetBoxModelForm):
@@ -115,3 +127,62 @@ class PkiCertificateFilterForm(NetBoxModelFilterSetForm):
     status: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=CertStatusChoices, required=False)
     auto_renew: forms.NullBooleanField = forms.NullBooleanField(required=False)
     tag: TagFilterField = TagFilterField(PkiCertificate)
+
+
+_ASSIGNMENT_TARGETS: tuple[str, ...] = ("device", "virtual_machine")
+
+
+class PkiCertificateAssignmentForm(NetBoxModelForm):
+    certificate: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=PkiCertificate.objects.all(), label=_("Certificate")
+    )
+    device: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=Device.objects.all(), required=False, label=_("Device")
+    )
+    virtual_machine: DynamicModelChoiceField = DynamicModelChoiceField(
+        queryset=VirtualMachine.objects.all(), required=False, label=_("Virtual machine")
+    )
+
+    fieldsets: tuple[FieldSet, ...] = (
+        FieldSet("certificate", "role", name=_("Certificate")),
+        FieldSet(*_ASSIGNMENT_TARGETS, name=_("Device or virtual machine (set one)")),
+        FieldSet("fully_managed", "dns_provider", "acme_email", name=_("Issuer")),
+    )
+
+    class Meta:
+        model = PkiCertificateAssignment
+        fields: tuple[str, ...] = ("certificate", "role", "fully_managed", "dns_provider", "acme_email", "tags")
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        target: Any = self.instance.assigned_object if self.instance.assigned_object_type_id else None
+        for name in _ASSIGNMENT_TARGETS:
+            field: Any = self.fields[name]
+            if target is not None and isinstance(target, field.queryset.model):
+                field.initial = target.pk
+
+    def clean(self) -> dict[str, Any]:
+        super().clean()
+        chosen = [self.cleaned_data[n] for n in _ASSIGNMENT_TARGETS if self.cleaned_data.get(n)]
+        if len(chosen) != 1:
+            raise forms.ValidationError(_("Set exactly one: a device or a virtual machine."))
+        self.instance.assigned_object = chosen[0]
+        return self.cleaned_data
+
+
+class PkiCertificateAssignmentFilterForm(NetBoxModelFilterSetForm):
+    model = PkiCertificateAssignment
+    certificate_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=PkiCertificate.objects.all(), required=False, label=_("Certificate")
+    )
+    device_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label=_("Device")
+    )
+    virtual_machine_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=VirtualMachine.objects.all(), required=False, label=_("Virtual machine")
+    )
+    role: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=AssignmentRoleChoices, required=False, label=_("Role")
+    )
+    fully_managed: forms.NullBooleanField = forms.NullBooleanField(required=False, label=_("Fully managed"))
+    tag: TagFilterField = TagFilterField(PkiCertificateAssignment)

@@ -85,3 +85,28 @@ class PkiCertificateDeleteView(generic.ObjectDeleteView):
 class PkiCertificateBulkDeleteView(generic.BulkDeleteView):
     queryset: QuerySet[models.PkiCertificate] = models.PkiCertificate.objects.all()
     table = tables.PkiCertificateTable
+
+
+class PkiCertificateAssignmentView(GenericDetailView):
+    queryset: QuerySet[models.PkiCertificateAssignment] = models.PkiCertificateAssignment.objects.all()
+
+
+class PkiCertificateAssignmentListView(generic.ObjectListView):
+    queryset: QuerySet[models.PkiCertificateAssignment] = models.PkiCertificateAssignment.objects.all()
+    table = tables.PkiCertificateAssignmentTable
+    filterset = filtersets.PkiCertificateAssignmentFilterSet
+    filterset_form = forms.PkiCertificateAssignmentFilterForm
+
+
+class PkiCertificateAssignmentEditView(generic.ObjectEditView):
+    queryset: QuerySet[models.PkiCertificateAssignment] = models.PkiCertificateAssignment.objects.all()
+    form = forms.PkiCertificateAssignmentForm
+
+
+class PkiCertificateAssignmentDeleteView(generic.ObjectDeleteView):
+    queryset: QuerySet[models.PkiCertificateAssignment] = models.PkiCertificateAssignment.objects.all()
+
+
+class PkiCertificateAssignmentBulkDeleteView(generic.BulkDeleteView):
+    queryset: QuerySet[models.PkiCertificateAssignment] = models.PkiCertificateAssignment.objects.all()
+    table = tables.PkiCertificateAssignmentTable

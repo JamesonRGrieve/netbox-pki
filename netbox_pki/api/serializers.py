@@ -1,13 +1,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+from django.contrib.contenttypes.models import ContentType
+from drf_spectacular.utils import extend_schema_field
+from netbox.api.fields import ContentTypeField
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_services.api.serializers import ServiceInstanceSerializer
 from rest_framework import serializers
 
-from ..models import ACMEAccount, PkiCertificate, PkiCertificateAuthority
+from ..models import ACMEAccount, PkiCertificate, PkiCertificateAssignment, PkiCertificateAuthority
+
+if TYPE_CHECKING:
+    from rest_framework.fields import Field
 
 
 class PkiCertificateAuthoritySerializer(NetBoxModelSerializer):
@@ -96,3 +102,41 @@ class PkiCertificateSerializer(NetBoxModelSerializer):
             "last_updated",
         )
         brief_fields: tuple[str, ...] = ("id", "url", "display", "common_name", "ca", "status")
+
+
+class PkiCertificateAssignmentSerializer(NetBoxModelSerializer):
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_pki-api:pkicertificateassignment-detail"
+    )
+    certificate: PkiCertificateSerializer = PkiCertificateSerializer(nested=True)
+    assigned_object_type: ContentTypeField = ContentTypeField(queryset=ContentType.objects.all())
+    assigned_object: Field[Any, Any, Any, Any] = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = PkiCertificateAssignment
+        fields: tuple[str, ...] = (
+            "id",
+            "url",
+            "display",
+            "certificate",
+            "assigned_object_type",
+            "assigned_object_id",
+            "assigned_object",
+            "role",
+            "fully_managed",
+            "dns_provider",
+            "acme_email",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
+        )
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "certificate", "role")
+
+    @extend_schema_field(serializers.JSONField(allow_null=True))
+    def get_assigned_object(self, obj: PkiCertificateAssignment) -> dict[str, Any] | None:
+        target: Any = obj.assigned_object
+        if target is None:
+            return None
+        url = self.context["request"].build_absolute_uri(target.get_absolute_url())
+        return {"id": target.pk, "display": str(target), "url": url}

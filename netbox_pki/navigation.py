@@ -17,7 +17,13 @@ menu: PluginMenu = PluginMenu(
     groups=(
         ("Certificate Authorities", (_item("pkicertificateauthority", "Certificate Authorities"),)),
         ("ACME Accounts", (_item("acmeaccount", "ACME Accounts"),)),
-        ("Certificates", (_item("pkicertificate", "Certificates"),)),
+        (
+            "Certificates",
+            (
+                _item("pkicertificate", "Certificates"),
+                _item("pkicertificateassignment", "Certificate Assignments"),
+            ),
+        ),
     ),
     icon_class="mdi mdi-certificate",
 )

@@ -89,6 +89,11 @@ class ACMEAccountModelTest(TestCase):
         self.assertEqual(acct.account_key_ref, "pki/acme/key")  # a path, not the key
         self.assertIn("/plugins/pki/acme-accounts/", acct.get_absolute_url())
 
+    def test_account_registered_on_a_device_without_a_contact(self) -> None:
+        acct: Any = ACMEAccount(ca=make_ca("bare"))
+        acct.full_clean()
+        self.assertEqual((acct.contact_email, acct.account_key_ref), ("", ""))
+
     def test_unique_ca_contact_email(self) -> None:
         ca = make_ca()
         make_account(ca, "a@example.com")
@@ -134,13 +139,11 @@ class PkiCertificateModelTest(TestCase):
         cert = make_cert(make_ca("dp0", CATypeChoices.INTERNAL))
         self.assertEqual(cert.dns_provider, "")
 
-    def test_dns01_requires_a_dns_provider(self) -> None:
+    def test_dns01_takes_a_dns_provider_or_leaves_it_outside_netbox(self) -> None:
         ca = make_ca("dp1", CATypeChoices.INTERNAL)
-        cert: Any = PkiCertificate(
-            common_name="dns.example.com", ca=ca, key_ref="k", challenge_type=ChallengeTypeChoices.DNS01
-        )
-        with self.assertRaises(ValidationError):
-            cert.full_clean()
+        cert: Any = PkiCertificate(common_name="dns.example.com", ca=ca, challenge_type=ChallengeTypeChoices.DNS01)
+        cert.full_clean()
+        self.assertEqual((cert.dns_provider, cert.key_ref), ("", ""))
         cert.dns_provider = DnsProviderChoices.CLOUDFLARE
         cert.full_clean()
         self.assertEqual(cert.get_dns_provider_display(), "Cloudflare")

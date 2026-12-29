@@ -14,5 +14,6 @@ router: NetBoxRouter = NetBoxRouter()
 router.register("certificate-authorities", views.PkiCertificateAuthorityViewSet)
 router.register("acme-accounts", views.ACMEAccountViewSet)
 router.register("certificates", views.PkiCertificateViewSet)
+router.register("certificate-assignments", views.PkiCertificateAssignmentViewSet)
 
 urlpatterns = router.urls

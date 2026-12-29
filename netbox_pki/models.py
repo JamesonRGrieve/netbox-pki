@@ -22,15 +22,25 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any, ClassVar
 
+from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.functional import Promise
+from django.utils.translation import gettext_lazy as _
 from netbox.models import NetBoxModel
 
-from .choices import CATypeChoices, CertStatusChoices, ChallengeTypeChoices, DnsProviderChoices, KeyAlgorithmChoices
+from .choices import (
+    AssignmentRoleChoices,
+    CATypeChoices,
+    CertStatusChoices,
+    ChallengeTypeChoices,
+    DnsProviderChoices,
+    KeyAlgorithmChoices,
+)
 
 
 class PkiCertificateAuthority(NetBoxModel):
@@ -87,9 +97,14 @@ class ACMEAccount(NetBoxModel):
     ca: models.ForeignKey[PkiCertificateAuthority] = models.ForeignKey(
         PkiCertificateAuthority, on_delete=models.CASCADE, related_name="acme_accounts"
     )
-    contact_email: models.EmailField[str] = models.EmailField()
+    contact_email: models.EmailField[str] = models.EmailField(
+        blank=True, help_text="Blank: the account was registered without a contact address."
+    )
     account_key_ref: models.CharField[str] = models.CharField(
-        max_length=255, help_text="OpenBao path to the ACME account key — NEVER the key."
+        max_length=255,
+        blank=True,
+        help_text="OpenBao path to the ACME account key — NEVER the key. Blank: the key stays on the device that "
+        "registered the account.",
     )
     eab_kid: models.CharField[str] = models.CharField(
         max_length=255,
@@ -154,7 +169,7 @@ class PkiCertificate(NetBoxModel):
         choices=DnsProviderChoices,
         blank=True,
         default="",
-        help_text="The DNS service answering the DNS-01 challenge. Required for, and only for, DNS-01.",
+        help_text="The DNS service answering the DNS-01 challenge; only for DNS-01. Blank: chosen outside NetBox.",
     )
     status: models.CharField[str] = models.CharField(
         max_length=16, choices=CertStatusChoices, default=CertStatusChoices.PENDING
@@ -166,7 +181,10 @@ class PkiCertificate(NetBoxModel):
         default=30, help_text="Renew this many days before not_after."
     )
     key_ref: models.CharField[str] = models.CharField(
-        max_length=255, help_text="OpenBao path to the private key — NEVER the key."
+        max_length=255,
+        blank=True,
+        help_text="OpenBao path to the private key — NEVER the key. Blank: the key never leaves the device that "
+        "issues the certificate.",
     )
     cert_ref: models.CharField[str] = models.CharField(
         max_length=255, blank=True, help_text="OpenBao path to the issued cert/fullchain."
@@ -227,7 +245,84 @@ class PkiCertificate(NetBoxModel):
             raise ValidationError("The ACME account must belong to the issuing CA.")
         if self.ca_id and self.ca.ca_type == CATypeChoices.ACME and not self.acme_account_id:
             raise ValidationError("An ACME-issued certificate requires an ACME account.")
-        if self.challenge_type == ChallengeTypeChoices.DNS01 and not self.dns_provider:
-            raise ValidationError({"dns_provider": "A DNS-01 certificate needs the DNS provider that answers it."})
         if self.dns_provider and self.challenge_type != ChallengeTypeChoices.DNS01:
             raise ValidationError({"dns_provider": "Only a DNS-01 certificate has a DNS provider."})
+
+
+ASSIGNABLE_MODELS: tuple[tuple[str, str], ...] = (("dcim", "device"), ("virtualization", "virtualmachine"))
+
+
+class PkiCertificateAssignment(NetBoxModel):
+    """A certificate on a device or virtual machine (N2, card 593; netbox_ssl's assignments move here). An
+    ``issuer`` runs the ACME client that obtains the certificate: ``fully_managed`` says the pipeline sets it up
+    end to end, ``dns_provider`` names the DNS-01 service (blank: the reader decides) and ``acme_email`` is the
+    address its ACME account is given, written as is. A ``recipient`` is sent the issued certificate and carries
+    none of the three."""
+
+    certificate: models.ForeignKey[PkiCertificate] = models.ForeignKey(
+        PkiCertificate, on_delete=models.CASCADE, related_name="assignments", verbose_name=_("certificate")
+    )
+    certificate_id: int
+    assigned_object_type: models.ForeignKey[Any] = models.ForeignKey(
+        "contenttypes.ContentType", on_delete=models.PROTECT, related_name="+", verbose_name=_("object type")
+    )
+    assigned_object_type_id: int
+    assigned_object_id: models.PositiveBigIntegerField[int] = models.PositiveBigIntegerField(
+        verbose_name=_("object ID")
+    )
+    assigned_object: GenericForeignKey = GenericForeignKey("assigned_object_type", "assigned_object_id")
+    role: models.CharField[str] = models.CharField(max_length=16, choices=AssignmentRoleChoices, verbose_name=_("role"))
+    fully_managed: models.BooleanField[bool] = models.BooleanField(
+        default=False,
+        verbose_name=_("fully managed"),
+        help_text=_("Issuer only: the pipeline creates the certificate on the issuer end to end."),
+    )
+    dns_provider: models.CharField[str] = models.CharField(
+        max_length=32,
+        choices=DnsProviderChoices,
+        blank=True,
+        default="",
+        verbose_name=_("DNS provider"),
+        help_text=_("Issuer only: the DNS service answering its DNS-01 challenge. Blank: the reader decides."),
+    )
+    acme_email: models.EmailField[str] = models.EmailField(
+        blank=True,
+        default="",
+        verbose_name=_("ACME email"),
+        help_text=_("Issuer only: the address the issuer's ACME account is given, as written."),
+    )
+
+    class Meta:
+        ordering: ClassVar[list[str]] = ["certificate", "role", "assigned_object_type", "assigned_object_id"]
+        verbose_name: Promise = _("certificate assignment")
+        verbose_name_plural: Promise = _("certificate assignments")
+        indexes: tuple[models.Index, ...] = (
+            models.Index(fields=["assigned_object_type", "assigned_object_id"], name="netbox_pki_assign_obj_idx"),
+        )
+        constraints: tuple[models.UniqueConstraint, ...] = (
+            models.UniqueConstraint(
+                fields=["certificate", "assigned_object_type", "assigned_object_id", "role"],
+                name="netbox_pki_assignment_unique_certificate_object_role",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.certificate.common_name}: {self.assigned_object} ({self.role})"
+
+    def get_absolute_url(self) -> str:
+        return reverse("plugins:netbox_pki:pkicertificateassignment", args=[self.pk])
+
+    def get_role_color(self) -> str | None:
+        return AssignmentRoleChoices.colors.get(self.role)
+
+    def clean(self) -> None:
+        super().clean()
+        object_type = self.assigned_object_type if self.assigned_object_type_id else None
+        if object_type is None or (object_type.app_label, object_type.model) not in ASSIGNABLE_MODELS:
+            raise ValidationError(_("A certificate goes on a device or a virtual machine."))
+        if self.assigned_object is None:
+            raise ValidationError(_("No such device or virtual machine."))
+        if self.role == AssignmentRoleChoices.RECIPIENT and (
+            self.fully_managed or self.dns_provider or self.acme_email
+        ):
+            raise ValidationError(_("Only an issuer has fully managed, a DNS provider or an ACME email."))
