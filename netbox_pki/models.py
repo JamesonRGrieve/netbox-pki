@@ -324,8 +324,6 @@ class PkiCertificateAssignment(NetBoxModel):
         object_type = self.assigned_object_type if self.assigned_object_type_id else None
         if object_type is None or (object_type.app_label, object_type.model) not in ASSIGNABLE_MODELS:
             raise ValidationError(_("A certificate goes on a device or a virtual machine."))
-        if self.assigned_object is None:
-            raise ValidationError(_("No such device or virtual machine."))
         if self.role == AssignmentRoleChoices.RECIPIENT and (
             self.fully_managed or self.dns_provider or self.acme_email
         ):

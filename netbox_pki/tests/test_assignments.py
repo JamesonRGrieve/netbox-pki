@@ -89,9 +89,14 @@ class AssignmentModelTest(TestCase):
         with self.assertRaisesMessage(ValidationError, "device or a virtual machine"):
             assign(make_cert("e.example.com"), site)
 
-    def test_missing_object_type(self) -> None:
-        row = PkiCertificateAssignment(certificate=make_cert("f.example.com"), assigned_object_id=1, role=ISSUER)
+    def test_no_target(self) -> None:
+        row = PkiCertificateAssignment(certificate=make_cert("f.example.com"), role=ISSUER)
         with self.assertRaisesMessage(ValidationError, "device or a virtual machine"):
+            row.clean()
+
+    def test_missing_object_type(self) -> None:  # NetBoxModel.clean() names the field
+        row = PkiCertificateAssignment(certificate=make_cert("f2.example.com"), assigned_object_id=1, role=ISSUER)
+        with self.assertRaisesMessage(ValidationError, "cannot be null"):
             row.clean()
 
     def test_missing_object(self) -> None:
@@ -101,7 +106,7 @@ class AssignmentModelTest(TestCase):
             assigned_object_id=999999,
             role=ISSUER,
         )
-        with self.assertRaisesMessage(ValidationError, "No such device or virtual machine"):
+        with self.assertRaisesMessage(ValidationError, "Related object not found"):
             row.clean()
 
     def test_one_row_per_certificate_object_and_role(self) -> None:

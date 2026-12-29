@@ -138,5 +138,7 @@ class PkiCertificateAssignmentSerializer(NetBoxModelSerializer):
         target: Any = obj.assigned_object
         if target is None:
             return None
-        url = self.context["request"].build_absolute_uri(target.get_absolute_url())
+        url, request = target.get_absolute_url(), self.context.get("request")
+        if request is not None:  # NetBox serializes a deleted row for its events without a request
+            url = request.build_absolute_uri(url)
         return {"id": target.pk, "display": str(target), "url": url}
