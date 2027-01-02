@@ -18,7 +18,7 @@ so `required_plugins = ["netbox_services"]` and the migration depends on
 
 **`netbox_ssl` retires into this plugin (ruling N2, card 593):** its certificates and their assignments move
 here (`PkiCertificateAssignment`), the routers' ACME reader in tofu-providers moves to them, and `netbox_ssl` is
-uninstalled after a house plan and an Hub plan both show no change. Until then both are installed; this plugin
+uninstalled after a plan on every site shows no change. Until then both are installed; this plugin
 never imports or depends on `netbox_ssl`.
 
 **Secret policy (load-bearing):** private key material, ACME account keys, and EAB secrets are
